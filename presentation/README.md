@@ -6,7 +6,15 @@ speaker notes double as the interview walkthrough script). Its charts are drawn 
 `python -m site_build.presentation_charts` into `docs/presentation_charts/` from the
 same saved results as everything else.
 
-Export it from the deck's **Share → Export** menu and save the files here. The
+**Two ways to make the files.**
+
+1. **`python -m site_build.export_deck`** (no clicking needed). It draws the 17 slides
+   from `deck_source/` with the deck's own fonts and writes the PDF, PowerPoint and
+   HTML here. The PowerPoint's slides are pictures (each with its title as text and
+   its speaker notes), so its text is not editable.
+2. **The deck's Share → Export menu** in Claude, which gives an editable PowerPoint.
+
+Either way, save the files here. The
 export's own names are fine ("Can You Predict How Long People Live.pdf"), and there
 is no need to rename anything: for each type, the build picks the **newest** PDF,
 PowerPoint and HTML file in this folder **whose first slide says "Can you predict

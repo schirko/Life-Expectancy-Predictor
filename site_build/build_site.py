@@ -128,7 +128,7 @@ DOC_PAGES = {"FINDINGS.md": "Findings", "DOCUMENTATION.md": "Project documentati
 PRESENTATION_DIR = ROOT / "presentation"
 PRESENTATION_FILES = {
     "life-expectancy-story.pdf": ("PDF", "For reading or printing"),
-    "life-expectancy-story.pptx": ("PowerPoint", "Editable, with speaker notes"),
+    "life-expectancy-story.pptx": ("PowerPoint", "Slide pictures with speaker notes"),
     "life-expectancy-story.html": ("Web page", "One file, works offline"),
     "life-expectancy-story-slides.zip": ("Slide images", "Every slide as a PNG, zipped"),
 }

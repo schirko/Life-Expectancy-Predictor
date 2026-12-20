@@ -114,6 +114,7 @@ python -m analysis.shrinkage_check
 python -m analysis.external_data         # needs the EM-DAT file
 python -m analysis.outside_data_check    # ~2 min
 python -m site_build.presentation_charts # the deck's charts
+python -m site_build.export_deck         # the presentation's PDF, PowerPoint and HTML
 ```
 
 **What each writes:**
@@ -150,7 +151,7 @@ digit because of how ties are ordered):
 python -m pytest -q
 ```
 
-All tests should pass (45 at milestone 26, more after). Two tests need the local-only
+All tests should pass (46 at milestone 26, more after). Two tests need the local-only
 outside-data table and are skipped on a clean clone until `analysis.external_data` has
 been run.
 
@@ -213,8 +214,21 @@ save it as `scott/images/screenshots/life-expectancy.png` (Claude can do this).
 
 ## 8. Presentation
 
-**If the Claude Slides deck still exists:** open it, Share → Export → PDF, PowerPoint,
-HTML, save the three files into `presentation\`, then run the page build. The build
+**Quickest, with or without the Claude deck:**
+
+```powershell
+python -m playwright install chromium   # once per machine
+python -m site_build.export_deck
+python -m site_build.build_site
+```
+
+`export_deck` draws the slides from `presentation/deck_source/` (fonts bundled in
+`deck_source/fonts/`) and writes the PDF, PowerPoint (slide pictures with titles and
+speaker notes) and HTML into `presentation\`.
+
+**Or, if the Claude Slides deck still exists:** open it, Share → Export → PDF, PowerPoint,
+HTML, save the three files into `presentation\` (this PowerPoint has editable text),
+then run the page build. The build
 picks the newest file of each type whose first slide reads "Can you predict how long
 people live", makes the slide images and cover from the PDF, and publishes them.
 
@@ -265,4 +279,5 @@ A rebuild is complete when:
 
 | Date | Milestone | Change |
 |---|---|---|
+| 2026-12-19 | 26 | `site_build/export_deck.py` makes the presentation exports from the deck source; fonts bundled; build removes stale presentation files |
 | 2026-11-28 | 26 | First version: full rebuild path, data provenance and checksums, exact package versions, deck source in the repo, EM-DAT moved out of git |

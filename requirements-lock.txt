@@ -79,3 +79,5 @@ typing-extensions==4.16.0
 tzdata==2026.6
 wcwidth==0.9.5
 webencodings==0.6.1
+playwright==1.63.0
+python-pptx==1.0.2

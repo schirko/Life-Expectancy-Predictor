@@ -32,7 +32,7 @@ section.dark .big { color: var(--rust-light); }
 .card { flex: 1; background: var(--alt); border-radius: 12px; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
 .card h3 { font-size: 32px; }
 .card p { font-size: 26px; line-height: 1.35; }
-.card .num { font-family: 'Libre Baskerville', Georgia, serif; font-size: 88px; font-weight: 700; line-height: 1; color: var(--green); }
+.card .num { font-family: 'Libre Baskerville', Georgia, serif; font-size: 76px; font-weight: 700; line-height: 1; color: var(--green); white-space: nowrap; }
 .card.bad .num { color: var(--rust); }
 .card.blue .num { color: var(--blue); }
 .footer { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; font-size: 24px; color: var(--muted); }

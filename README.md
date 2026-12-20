@@ -31,7 +31,7 @@ Life-Expectancy-Predictor/
 │   └── shrinkage_check.py      # Shrinkage-correction test (milestone 20)
 ├── site_build/                 # Generates the static project page (+ the deck's charts)
 ├── presentation/               # Exports of the story deck, published to the page
-├── tests/                      # 45 automated tests (python -m pytest)
+├── tests/                      # 46 automated tests (python -m pytest)
 ├── notebooks/                  # 01-08: the project explained step by step; plus the original
 ├── data/external/              # Outside data for milestone 25 (UCDP in git; EM-DAT local only)
 ├── data/
@@ -80,7 +80,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-45 tests in `tests/` check the config, the cleaning (including the zero-means-missing rules), the leak-free outlier clipping, that no country is ever on both sides of the honest test, that the README, findings and documentation quote the same numbers as the saved results, and that the page build stays inside its own folder, that every notebook on the page has saved outputs and no errors, that the presentation section appears only when exports exist, and that the disaster-recovery guide names every script and notebook and is current. GitHub Actions runs them on every push (badge above).
+46 tests in `tests/` check the config, the cleaning (including the zero-means-missing rules), the leak-free outlier clipping, that no country is ever on both sides of the honest test, that the README, findings and documentation quote the same numbers as the saved results, and that the page build stays inside its own folder, that every notebook on the page has saved outputs and no errors, that the presentation section appears only when exports exist, and that the disaster-recovery guide names every script and notebook and is current. GitHub Actions runs them on every push (badge above).
 
 ## Rebuilding from scratch
 

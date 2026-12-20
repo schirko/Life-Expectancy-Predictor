@@ -75,3 +75,16 @@ def test_presentation_section_only_when_exported(root, tmp_path, monkeypatch):
     assert (pres / "life-expectancy-story-slides.zip").exists() and (pres / "cover.png").exists()
     assert (bs.SITE_DIR / "presentation" / "life-expectancy-story.pdf").exists()
     assert "2-slide story" in html and 'class="dl"' in html and "deck-thumb" in html
+
+
+def test_deck_source_builds_every_slide(tmp_path):
+    """site_build/export_deck.py turns the deck source into one section per slide, in
+    deck order, each with a title and speaker notes (no browser needed for this part)."""
+    import json
+    from site_build import export_deck
+    order = json.loads((export_deck.SRC / "deck.json").read_text(encoding="utf-8"))["order"]
+    slides, titles, notes = export_deck.build_pages(tmp_path)
+    assert len(slides) == len(order) and all(titles) and all(notes)
+    assert titles[0].lower().startswith("can you predict how long people live")
+    page = (tmp_path / "viewer.html").read_text(encoding="utf-8")
+    assert "/_blob/" not in page and 'name="robots" content="noindex' in page
