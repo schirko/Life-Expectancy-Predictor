@@ -419,10 +419,15 @@ def presentation_html() -> str:
     slides_from_pdf()
     sources = {f: _presentation_source(f) for f in PRESENTATION_FILES}
     found = {f: v for f, v in PRESENTATION_FILES.items() if sources[f] is not None}
+    out = SITE_DIR / "presentation"
     if not found:
+        # Remove files left from an earlier build, so a stale or wrong deck is never
+        # still served after its exports are taken away (2026-12-19).
+        if out.exists():
+            shutil.rmtree(out)
+            print("  removed old presentation files from the site")
         print("  no exported presentation files in presentation/; section left out")
         return ""
-    out = SITE_DIR / "presentation"
     out.mkdir(parents=True, exist_ok=True)
     for f in found:
         shutil.copy2(sources[f], out / f)

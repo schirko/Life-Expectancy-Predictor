@@ -64,7 +64,11 @@ def test_presentation_section_only_when_exported(root, tmp_path, monkeypatch):
                 pdf.savefig(fig); plt.close(fig)
 
     make_pdf(pres / "Why Does Meat Cost So Much Now.pdf", "Why does meat cost so much now?")
+    stale = bs.SITE_DIR / "presentation"
+    stale.mkdir()
+    (stale / "life-expectancy-story.pptx").write_text("old")
     assert bs.presentation_html() == ""          # another project's deck is never published
+    assert not stale.exists()                    # and files left from an earlier build are removed
 
     make_pdf(pres / "Any Name.pdf", "Can you predict how long people live?")
     html = bs.presentation_html()
