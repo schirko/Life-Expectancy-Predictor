@@ -7,3 +7,12 @@ notes/
 # Project page build (site_build/)
 .env
 site/
+
+# EM-DAT's terms forbid redistributing its data (milestone 26): keep the download and
+# the table derived from it local. See docs/DISASTER_RECOVERY.md, section 3.
+data/external/emdat_*.xlsx
+data/external/outside_data_by_country_year.csv
+
+# Editor and test caches
+.idea/
+.pytest_cache/

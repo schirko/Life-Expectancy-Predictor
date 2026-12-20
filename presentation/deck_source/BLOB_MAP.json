@@ -1,0 +1,12 @@
+{
+  "_note": "The deck's slides reference uploaded images by their asset address in the Claude Slides artifact (/_blob/<id>). This maps each address to the chart file in docs/presentation_charts/ it was uploaded from. To rebuild the deck in a new artifact, upload these files and replace each address with the new one.",
+  "/_blob/0a55cf757ecfd2bf86d9d81d5748bb8c": "docs/presentation_charts/cover_bg.png",
+  "/_blob/c6b72a4a5dd255b58306ed95a3d20189": "docs/presentation_charts/two_scores.png",
+  "/_blob/09b4819007b79c757f3a3a1aab1867eb": "docs/presentation_charts/hidden_zeros.png",
+  "/_blob/42ed17b3d3f8ac18a396ed8ae8707476": "docs/presentation_charts/drivers.png",
+  "/_blob/ad557fc389c95a8fd5fc1706d4cceec2": "docs/presentation_charts/hiv_curve.png",
+  "/_blob/1972718c7a1f25b161f82425bd5964f9": "docs/presentation_charts/hardest.png",
+  "/_blob/b8d593813301e99d2d7e81112116739f": "docs/presentation_charts/shrinkage.png",
+  "/_blob/bdc535d80fd200c182fc7f1b720afb3a": "docs/presentation_charts/band.png",
+  "/_blob/33975e336d46d64d95f83af8a631e274": "docs/presentation_charts/showdown.png"
+}

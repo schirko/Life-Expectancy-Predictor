@@ -1,0 +1,45 @@
+:root {
+  --ink: #1F1B18;
+  --paper: #FAF8F5;
+  --alt: #F1ECE6;
+  --muted: #5F5852;
+  --light: #D9D1C9;
+  --green: #2E6A4C;
+  --rust: #9A3B2E;
+  --blue: #2F6690;
+  --rust-light: #C9553F;
+}
+body { font-family: 'Public Sans', Arial, sans-serif; color: var(--ink); }
+section { background: var(--paper); padding: 128px 128px 160px; display: flex; flex-direction: column; gap: 36px; counter-increment: page; }
+section.dark { background: var(--ink); color: var(--paper); }
+section.accent { background: var(--green); color: var(--paper); }
+h1 { font-family: 'Libre Baskerville', Georgia, serif; font-size: 104px; font-weight: 700; line-height: 1.08; }
+h2 { font-family: 'Libre Baskerville', Georgia, serif; font-size: 64px; font-weight: 700; line-height: 1.12; }
+h3 { font-size: 36px; font-weight: 600; line-height: 1.2; }
+p { font-size: 32px; line-height: 1.4; color: var(--muted); }
+section.dark p, section.accent p { color: var(--light); }
+section.accent p { color: #E6EFE9; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; color: var(--rust); }
+section.dark .eyebrow, section.accent .eyebrow { color: #E8B4A8; }
+.lead { font-size: 40px; line-height: 1.35; color: var(--ink); }
+section.dark .lead, section.accent .lead { color: var(--paper); }
+.big { font-family: 'Libre Baskerville', Georgia, serif; font-size: 152px; font-weight: 700; line-height: 1; color: var(--green); }
+section.dark .big { color: var(--rust-light); }
+.row { display: flex; gap: 48px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+.chart { object-fit: contain; }
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; background: var(--alt); border-radius: 12px; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
+.card h3 { font-size: 32px; }
+.card p { font-size: 26px; line-height: 1.35; }
+.card .num { font-family: 'Libre Baskerville', Georgia, serif; font-size: 88px; font-weight: 700; line-height: 1; color: var(--green); }
+.card.bad .num { color: var(--rust); }
+.card.blue .num { color: var(--blue); }
+.footer { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; font-size: 24px; color: var(--muted); }
+section.dark .footer, section.accent .footer { color: var(--light); }
+.footer .pg::before { content: counter(page); }
+table { font-size: 28px; width: 100%; color: var(--ink); }
+th { background: var(--alt); text-align: left; color: var(--ink); }
+section.accent table, section.dark table { color: var(--paper); }
+.fragment { opacity: 0.18; }
+.fragment.visible { opacity: 1; }

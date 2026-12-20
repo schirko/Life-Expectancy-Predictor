@@ -1,0 +1,13 @@
+<section id="hiv" data-transition="fade">
+<p class="eyebrow">WHAT THE MODEL LEARNED</p>
+<h2>Any serious HIV burden costs about seven years, five of them at once</h2>
+<div class="row" style="align-items:center">
+<img class="chart" src="/_blob/ad557fc389c95a8fd5fc1706d4cceec2" alt="Line chart: predicted life expectancy falls from about 71 to 66 years as HIV/AIDS deaths pass 0.5 per 1,000, then slides to 64" style="width:1000px;height:455px">
+<div class="col" style="width:616px;flex:none">
+<p>Slide one input from low to high, hold everything else fixed, and watch the prediction. For HIV/AIDS deaths there is a cliff at about 0.5 per 1,000: the prediction drops five years almost at once, then slides a little further.</p>
+<p>This is not a straight line, which is why a simple linear model scores clearly worse (slide 13).</p>
+</div>
+</div>
+<div class="footer"><span>Notebook 4 · What drives the predictions</span><span class="pg"></span></div>
+<aside>And how does the biggest driver work? This is partial dependence: slide HIV deaths from low to high while holding everything else fixed, and average the prediction. There’s a cliff. Below about half a death per thousand, nothing; above it, the prediction drops five years almost at once, and then only a little more. The model has learned that any serious HIV burden costs about five years and more costs a bit more. That shape is also why a straight-line model can’t compete here, which I’ll come back to.</aside>
+</section>

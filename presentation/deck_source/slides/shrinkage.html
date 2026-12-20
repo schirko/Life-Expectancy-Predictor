@@ -1,0 +1,14 @@
+<section id="shrinkage" data-transition="fade">
+<p class="eyebrow">WHERE IT FAILS</p>
+<h2>The pattern looks fixable. It isn’t, and here is why.</h2>
+<div class="row" style="align-items:center">
+<img class="chart" src="/_blob/b8d593813301e99d2d7e81112116739f" alt="Two bar charts of average signed miss by decile: sliced by true value the lowest decile is predicted 2.5 years too high; sliced by prediction every bar is under half a year" style="width:1060px;height:440px">
+<div class="col" style="width:556px;flex:none">
+<p><b>Left:</b> sliced by the <i>true</i> value, the shortest-lived countries are predicted 2.5 years too high. Tempting: “lower the low predictions a bit.”</p>
+<p><b>Right:</b> sliced by the <i>prediction</i>, which is all you have for a new country, the bias vanishes. Among countries predicted at 60, some are really 50 and some 70, and the model cannot tell which.</p>
+<p>Fitted corrections, tested fairly, made the average miss <b>worse</b> (2.14 → 2.21 years).</p>
+</div>
+</div>
+<div class="footer"><span>Notebook 5 · Where the model fails</span><span class="pg"></span></div>
+<aside>The misses have a pattern: too high for the shortest-lived countries, too low for the longest. That’s regression to the mean, and it looks fixable: just push the low predictions lower. The right-hand chart is why you can’t. Slice by the prediction instead of the truth, which is all you have for a new country, and the bias disappears. The model’s low predictions are right on average; the problem is that among the countries it predicts at 60, some are really at 50 and some at 70, and nothing in the inputs tells it which. I tested two corrections anyway, learned on some countries and tested on others. Both made it worse.</aside>
+</section>

@@ -1,0 +1,12 @@
+<section id="data" data-transition="fade">
+<p class="eyebrow">THE DATA</p>
+<h2>The data looked clean. It wasn’t.</h2>
+<div class="cards" style="margin-top:12px">
+<div class="card bad"><p class="num">22%</p><h3>Blank, the obvious kind</h3><p>Population is blank in 22% of rows, hepatitis B in 19%, GDP in 15%. Easy to see, easy to handle.</p></div>
+<div class="card bad"><p class="num">606</p><h3>Zeros that mean “not reported”</h3><p>Health spending is exactly 0 in 606 rows. Nobody spends nothing on health. A blank-value check calls these complete.</p></div>
+<div class="card bad"><p class="num">49%</p><h3>Impossible values</h3><p>Half of all average-BMI figures are outside 10–50, which no population can have. The column was dropped.</p></div>
+</div>
+<p class="lead">Plus six advanced economies, Canada and France among them, tagged “Developing”.</p>
+<div class="footer"><span>Notebook 1 · The data</span><span class="pg"></span></div>
+<aside>Before modelling anything I spent time on the raw data, and the headline is that the obvious problems weren’t the dangerous ones. Blank values are easy: a tool tells you. The dangerous ones were values that were present but false. Six hundred and six rows say a country spent exactly zero on health. Half the BMI values are physically impossible. And six rich countries, Canada, France, Korea, are labelled “developing” in the status column. If you don’t look, the model learns from all of that as if it were true.</aside>
+</section>

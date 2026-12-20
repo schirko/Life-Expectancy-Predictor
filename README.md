@@ -31,9 +31,9 @@ Life-Expectancy-Predictor/
 │   └── shrinkage_check.py      # Shrinkage-correction test (milestone 20)
 ├── site_build/                 # Generates the static project page (+ the deck's charts)
 ├── presentation/               # Exports of the story deck, published to the page
-├── tests/                      # 40 automated tests (python -m pytest)
+├── tests/                      # 45 automated tests (python -m pytest)
 ├── notebooks/                  # 01-08: the project explained step by step; plus the original
-├── data/external/              # Outside data (UCDP conflict, EM-DAT epidemics) for the milestone-25 test
+├── data/external/              # Outside data for milestone 25 (UCDP in git; EM-DAT local only)
 ├── data/
 │   ├── Life_Expectancy_WHO_Data.csv
 │   └── clean_data.csv          # Written by train_model.py
@@ -80,7 +80,19 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-40 tests in `tests/` check the config, the cleaning (including the zero-means-missing rules), the leak-free outlier clipping, that no country is ever on both sides of the honest test, that the README, findings and documentation quote the same numbers as the saved results, and that the page build stays inside its own folder, that every notebook on the page has saved outputs and no errors, and that the presentation section appears only when exports exist. GitHub Actions runs them on every push (badge above).
+45 tests in `tests/` check the config, the cleaning (including the zero-means-missing rules), the leak-free outlier clipping, that no country is ever on both sides of the honest test, that the README, findings and documentation quote the same numbers as the saved results, and that the page build stays inside its own folder, that every notebook on the page has saved outputs and no errors, that the presentation section appears only when exports exist, and that the disaster-recovery guide names every script and notebook and is current. GitHub Actions runs them on every push (badge above).
+
+## Rebuilding from scratch
+
+`docs/DISASTER_RECOVERY.md` has everything needed to recreate the project, its
+results, its page, its presentation and its documentation from nothing: where each
+piece lives, data sources with checksums, exact package versions
+(`requirements-lock.txt`), the order to regenerate every result with the numbers to
+expect, and how to rebuild the presentation from `presentation/deck_source/`. A test
+fails if it falls out of date.
+
+The EM-DAT epidemic data used in milestone 25 is not in this repository (its terms
+forbid redistribution); the guide says how to download it.
 
 ## Notebooks
 

@@ -1,0 +1,13 @@
+<section id="drivers" data-transition="fade">
+<p class="eyebrow">WHAT THE MODEL LEARNED</p>
+<h2>Three inputs do almost all the work</h2>
+<div class="row" style="align-items:center">
+<img class="chart" src="/_blob/42ed17b3d3f8ac18a396ed8ae8707476" alt="Horizontal bar chart of permutation importance: HIV/AIDS deaths, adult mortality and income composition far above the other ten inputs" style="width:1000px;height:545px">
+<div class="col" style="width:616px;flex:none">
+<p>Scramble one input into noise and see how much worse the model gets. <b>HIV/AIDS deaths, adult mortality</b> and the <b>income-development index</b> each cost it 0.2 or more of its R². The other ten cost 0.02 or less.</p>
+<p>That matches what is known: HIV drove the lowest life expectancies of the period, and the income index captures the development gap. The model found real signals, not a shortcut.</p>
+</div>
+</div>
+<div class="footer"><span>Notebook 4 · What drives the predictions</span><span class="pg"></span></div>
+<aside>Opening the model up: which inputs does it actually need? The method is to scramble one column into noise and measure the damage. Three inputs dominate: HIV/AIDS deaths, adult mortality, and the income-composition index, a UN measure of development. The other ten barely register, not because they don’t matter in reality but because once you know those three, they add little. The point for me is that it matches public-health knowledge. If the model had leaned on, say, hepatitis B immunization, I’d suspect a quirk in the data. It didn’t.</aside>
+</section>

@@ -1,0 +1,20 @@
+<section id="how" data-transition="fade">
+<p class="eyebrow">HOW IT WAS BUILT</p>
+<h2>Everything on the project page can be reproduced from the repository</h2>
+<div class="row" style="margin-top:12px">
+<div class="col">
+<h3>The pipeline</h3>
+<p>Python, pandas and scikit-learn. A random forest of 200 trees with outlier clipping built into the model, so no test row ever shapes it. Settings live in one YAML file, so a similar dataset swaps in without code changes.</p>
+<h3>Checked, not just claimed</h3>
+<p>40 automated tests run on every push: the cleaning rules, the leak-free clipping, the honest split, and that the page and docs quote the same numbers as the saved results.</p>
+</div>
+<div class="col">
+<h3>Documented for a non-analyst</h3>
+<p>Eight notebooks walk through the project in order, each step as “what we are looking for, the code and its result, how to read it, what it means, what’s next and why”. A findings page, a plain-English glossary and a build log of every milestone and why.</p>
+<h3>Where to look</h3>
+<p>schirko.com/scott/life-expectancy · github.com/schirko/Life-Expectancy-Predictor</p>
+</div>
+</div>
+<div class="footer"><span>Scott Schirkofsky · schirko.com/scott</span><span class="pg"></span></div>
+<aside>Last slide: how it’s built. Python, pandas, scikit-learn. The outlier clipping is inside the model so the test rows can never influence it; that was a small leak I found and fixed in my own earlier version. Forty automated tests run on every push, including one that checks the documentation quotes the same numbers as the results. And the whole thing is written up for someone who isn’t an analyst: eight notebooks, a findings page, a glossary, and a build log of every decision. The page and the code are at those links. Happy to take questions.</aside>
+</section>

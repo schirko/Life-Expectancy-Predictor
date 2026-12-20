@@ -1,0 +1,17 @@
+<section id="honest" class="accent" data-transition="fade">
+<p class="eyebrow">THE HONEST TEST</p>
+<h2>The same country appears 16 times. A random test lets the model peek.</h2>
+<div class="row" style="margin-top:12px">
+<div class="col">
+<h3>The usual test: hold back random rows</h3>
+<p>Train on 80% of rows, predict the rest. But Brazil 2012 is in the test set while Brazil 2011 and 2013 are in training, and they are nearly identical. The model is filling in a missing year for a country it knows.</p>
+</div>
+<div class="col">
+<h3>The honest test: hold back whole countries</h3>
+<p>Split by country, not by row. Train on 146 countries, predict all 16 years of the other 37, five times over. Every country is predicted once while completely unseen.</p>
+</div>
+</div>
+<p class="lead">How you test is part of the answer.</p>
+<div class="footer"><span>Notebook 3 · The honest test</span><span class="pg"></span></div>
+<aside>This is the slide I’d want someone to remember. The standard way to test a model is to hold back a random 20% of rows. But here every country has 16 rows, one per year. So when the model predicts Brazil in 2012, it has already seen Brazil in 2011 and 2013, and those rows are nearly identical. The test is really asking “can you fill in a missing year for a country you know?” The honest test holds back whole countries. Train on 146, predict the other 37, rotate five times. That answers the question we actually care about: can it predict a country it’s never seen?</aside>
+</section>

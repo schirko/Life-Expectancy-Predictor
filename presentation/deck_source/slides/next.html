@@ -1,0 +1,12 @@
+<section id="next" data-transition="fade">
+<p class="eyebrow">THE PROJECT’S OWN PREDICTION, TESTED</p>
+<h2>“Outside data would help.” It didn’t.</h2>
+<div class="cards" style="margin-top:12px">
+<div class="card"><p class="num">−0.001</p><h3>years: conflict data</h3><p>UCDP battle deaths for 63 countries at war, added as an input. The WHO death statistics already reflect a war; the model was reading them.</p></div>
+<div class="card"><p class="num">−0.004</p><h3>years: epidemic data</h3><p>EM-DAT epidemic events and deaths, 114 countries. Same story: an outbreak shows up in child and adult mortality first.</p></div>
+<div class="card bad"><p class="num">+0.056</p><h3>years: reporting quality</h3><p>Worse, and reliably so. Per-country constants act as fingerprints: trees use them to recognise training countries, which fails on unseen ones.</p></div>
+</div>
+<p class="lead">The honest test caught all three. A random-row test would have rewarded the reporting signals and called it an improvement. Sub-national data is the one idea left standing.</p>
+<div class="footer"><span>Notebook 8 · Outside data</span><span class="pg"></span></div>
+<aside>At this point the project had a recommendation: bring in outside data on conflict, epidemics and reporting quality. So I did, and I tested it the same way as everything else. Conflict deaths from UCDP, epidemics from EM-DAT, and two reporting-quality signals from the WHO file itself. Conflict and epidemic data changed nothing, within a hundredth of a year, because the WHO death statistics already show a crisis; the model was reading them. The reporting signals made things reliably worse, which is the interesting one: they’re per-country constants, so trees used them as fingerprints to recognise training countries, and that fails on new ones. The honest test caught it; a random-row test would have called it an improvement and I’d have shipped it. What’s left is a different unit, sub-national data; otherwise this is the limit.</aside>
+</section>

@@ -1,0 +1,14 @@
+<section id="hidden" data-transition="fade">
+<p class="eyebrow">THE DATA</p>
+<h2>In 2015, 181 of 183 countries “spent nothing” on health</h2>
+<div class="row" style="align-items:center">
+<img class="chart" src="/_blob/09b4819007b79c757f3a3a1aab1867eb" alt="Bar chart: about 27 countries report zero health spending each year 2000 to 2014, then 181 in 2015" style="width:1060px;height:480px">
+<div class="col" style="width:556px;flex:none">
+<p>The same 26 countries report zero every year, and then almost everyone does in 2015. That is a reporting gap, not a fact.</p>
+<p>The fix: a zero in this column now counts as missing, and gets filled from the country’s own earlier years.</p>
+<p>It changed the model’s accuracy by less than a hundredth of a year. It was still worth doing: a model should not learn from values known to be wrong.</p>
+</div>
+</div>
+<div class="footer"><span>Notebook 2 · Cleaning</span><span class="pg"></span></div>
+<aside>Here is what the zeros look like by year. About 27 countries every year, and then in 2015 nearly all of them. That pattern is a reporting gap, not economics. So the cleaning step now treats a zero in this column as “not reported” and fills it from the country’s own earlier years. When I measured the effect, it changed the accuracy by less than a hundredth of a year. I fixed it anyway, and I documented that it didn’t matter, because an interviewer who spots 606 zeros should get a straight answer about them.</aside>
+</section>

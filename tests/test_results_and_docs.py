@@ -61,8 +61,12 @@ def test_outside_data_table_covers_every_country_year(root):
     """Milestone 25: the joined outside-data table has one row per WHO country-year and no gaps."""
     import pandas as pd
     from pathlib import Path
+    import pytest
     root = Path(root)
-    outside = pd.read_csv(root / "data" / "external" / "outside_data_by_country_year.csv")
+    table = root / "data" / "external" / "outside_data_by_country_year.csv"
+    if not table.exists():
+        pytest.skip("local-only (derived from EM-DAT); run python -m analysis.external_data")
+    outside = pd.read_csv(table)
     clean = pd.read_csv(root / "data" / "clean_data.csv", usecols=["Country", "Year"])
     merged = clean.merge(outside, on=["Country", "Year"], how="left", indicator=True)
     assert (merged["_merge"] == "both").all()

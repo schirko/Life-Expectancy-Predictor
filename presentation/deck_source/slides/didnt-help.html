@@ -1,0 +1,14 @@
+<section id="didnt-help" data-transition="fade">
+<p class="eyebrow">WHAT DIDN’T HELP</p>
+<h2>A better algorithm didn’t help. Neither did tuning.</h2>
+<div class="row" style="align-items:center">
+<img class="chart" src="/_blob/33975e336d46d64d95f83af8a631e274" alt="Bar chart of R-squared on unseen countries: random forest 0.901, gradient boosting 0.896, histogram gradient boosting 0.901, linear regression 0.825" style="width:1000px;height:455px">
+<div class="col" style="width:616px;flex:none">
+<p><b>Four algorithms</b>, same honest test: the three tree models tie at R² 0.90. Linear regression is clearly worse because the relationships bend, like the HIV cliff.</p>
+<p><b>All four fail on the same countries.</b> Six are in the worst 18 for every model; Somalia is missed by 9–12 years by all of them.</p>
+<p><b>Tuning</b> 36 combinations of the forest’s settings: +0.001 R².</p>
+</div>
+</div>
+<div class="footer"><span>Notebook 7 · What didn’t help</span><span class="pg"></span></div>
+<aside>The natural response to “it misses some countries by five years” is to try a better model. I did. Four algorithms on the same honest test: the three tree-based models tie at 0.90. Linear regression is clearly worse, which makes sense given the HIV cliff. More telling: they all fail on the same countries. Six countries are in the worst eighteen for every algorithm, including the linear one. If a country were hard because of a quirk of random forests, something else would get it right. Nothing does. And tuning the forest’s settings, 36 combinations, bought one thousandth of R-squared.</aside>
+</section>
