@@ -140,5 +140,6 @@ checked.
 
 | Date | What changed | How it was checked |
 |---|---|---|
+| 2026-12-24 | The Desk's answers applied: E8, E9 and E11 closed (adopted in checklist version 3); Security.md gets the "Adds for schirko.com's S40: none" line and S50 "See S21"; deck charts stay in docs\presentation_charts\ | Documents re-read; tests run |
 | 2026-12-23 | Instructions v15 applied: Site-Milestones "Instructions: 15"; E5 and E10 closed (name allowed on schirko.com/scott); Security, Project Brief and Learning Guide updated to match; DISASTER_RECOVERY.md links Shared-Infrastructure-Recovery.md; git-command rule now starts with `cd`. Security checklist reply sent to the Desk. | Full test suite (DR test checks the milestone line); documents re-read |
 | 2026-12-22 | Security checklist v3 filled in (Security.md). Fonts self-hosted; notebook pages carry no scripts; document links fixed. Docs standard v11 adopted (new documents listed in Step 27). Owner's name replaced by role in documents and comments. DISASTER_RECOVERY.md: emergency plan and restore tests added, milestone 27. | 45 passed and 1 skipped (workspace); headless-browser check of the built pages; history secret scan; pip-audit |

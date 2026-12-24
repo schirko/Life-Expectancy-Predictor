@@ -128,6 +128,9 @@ and uptime monitoring are set there and recorded in its Security.md. This projec
 pages; it records what those pages contain (scripts, fonts, links, data) and its own code,
 data and repository.
 
+Adds for schirko.com's S40: none. The pages load no outside services (Google Fonts removed
+2026-12-22); the only outside addresses are plain links to github.com.
+
 **PC-only code:** the training, analysis and build scripts run only on the owner's PC. They have no
 sign-in, users, payments, email or uploads.
 
@@ -220,7 +223,7 @@ produces saved results that the page shows. Claude was used only as a developmen
 | S43 | MCP servers and connectors are scoped | AI | Doesn't apply | The project runs no MCP server | |
 | S44 | What goes into and comes out of AI services is controlled | AI | Doesn't apply | The project calls no AI service | |
 | S49 | A person approves high-impact actions | AI | Doesn't apply | No agent; the model takes no actions | |
-| S50 | AI supply chain | AI | Done | The model is trained here from scratch with scikit-learn, pinned in `requirements-lock.txt` and scanned (S21). No pretrained models, adapters, plugins or Ollama models are used. 2026-12-22 | |
+| S50 | AI supply chain | AI | Done | See S21. The model is trained here from scratch with scikit-learn, pinned in `requirements-lock.txt` and scanned (S21). No pretrained models, adapters, plugins or Ollama models are used. 2026-12-22 | |
 | S51 | Training and retrieval data can be trusted (poisoning) | AI | Done | Every source is recorded with its origin, licence and SHA-256 checksum in DISASTER_RECOVERY.md section 3: WHO (Kaggle), UCDP v26.1 and EM-DAT. `tests/test_disaster_recovery.py` fails if the committed data changes. Only the project changes the data. Cleaning rules are in `config/who_life_expectancy.yaml`. 2026-12-22 | |
 | S52 | Hidden context is assumed public | AI | Doesn't apply | No prompts or tool descriptions | |
 | S53 | Local servers aren't exposed | AI, Local | Shared (PC) | The project starts no server of its own: no Streamlit since milestone 17, and no Flask or Ollama. Notebooks run in PyCharm's own Jupyter server, a PC tool recorded once for the PC. | |
