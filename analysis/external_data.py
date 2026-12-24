@@ -5,7 +5,7 @@ Run from the project folder:
 
     python -m analysis.external_data
 
-Reads two files Scott downloaded into data/external/ and the WHO table itself, and
+Reads two files the owner downloaded into data/external/ and the WHO table itself, and
 writes data/external/outside_data_by_country_year.csv with one row per WHO
 country-year (2000-2015) and these columns:
 

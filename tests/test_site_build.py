@@ -39,6 +39,25 @@ def test_builds_all_pages_with_back_bar_and_noindex(root, tmp_path):
     for img in ["two_scores.png", "importance.png", "hardest.png", "showdown.png", "fairness.png", "shrinkage.png"]:
         assert (site / "images" / img).exists(), img
 
+    # Security checklist S24/S40 (2026-12-22): no page loads a script, font or stylesheet
+    # from another site, and the notebook pages carry no scripts at all.
+    outside = re.compile(r'<(?:script|link)\b[^>]*(?:src|href)="https?://(?!github\.com|schirko\.com)', re.I)
+    for page in site.rglob("*.html"):
+        if page.parent.name == "presentation":
+            continue  # the deck viewer is a single self-contained file, checked below
+        html = page.read_text(encoding="utf-8")
+        assert not outside.search(html), page
+        assert "fonts.googleapis" not in html, page
+    for page in (site / "notebooks").glob("*.html"):
+        assert "<script" not in page.read_text(encoding="utf-8").lower(), page
+    # Links between documents: a relative link must point at a page that was built
+    # (documents that aren't published link to GitHub instead; 2026-12-22).
+    for page in (site / "docs").glob("*.html"):
+        for target in re.findall(r'href="([^":#/]+\.html)', page.read_text(encoding="utf-8")):
+            assert (page.parent / target).exists(), (page.name, target)
+    for font in ["inter-latin-400-normal.woff2", "space-grotesk-latin-700-normal.woff2"]:
+        assert (site / "fonts" / font).exists(), font
+
 
 def test_presentation_section_only_when_exported(root, tmp_path, monkeypatch):
     """The presentation section (milestone 24) appears only when exports exist in

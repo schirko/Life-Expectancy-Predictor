@@ -1,0 +1,144 @@
+# Beginning-to-End Development Guide — Life Expectancy Predictor
+
+*Written 2026-12-22 under the IntelliDec Project Documents Standard (version 11, section 3.3).*
+
+**Where the record is.** The project's main record already exists as
+[DOCUMENTATION.md](DOCUMENTATION.md). It holds the method, every diagnostic and milestone section,
+and the **Build Log** (one row per milestone: What, Why, How it was checked). Under the standard's
+rule 4 it keeps its name. This file adds the sections the standard asks for: Overview, Tech stack,
+Decisions and Change log. Its Steps section links to the existing record rather than copying it.
+
+## Overview
+
+The project predicts a country's life expectancy from WHO health and economic indicators
+(2000–2015) with a Random Forest, then tests honestly how well that works for countries the
+model has never seen.
+
+| What | Where |
+|---|---|
+| Project folder | `B:\Development\Python\Life-Expectancy-Predictor` |
+| GitHub repository | <https://github.com/schirko/Life-Expectancy-Predictor> (public, branch `master`) |
+| Live page | <https://schirko.com/scott/life-expectancy/>, generated into the portfolio repository `B:\Development\Python\Schirko`, folder `scott/life-expectancy/` |
+| Findings (plain English) | [FINDINGS.md](FINDINGS.md) |
+
+**The other documents:**
+- [Project-Brief.md](Project-Brief.md): why, scope and goals.
+- [Site-Milestones.md](Site-Milestones.md): status.
+- [Enhancements-and-Bugs.md](Enhancements-and-Bugs.md): the task list.
+- [Security.md](Security.md)
+- [Learning-Guide.md](Learning-Guide.md): understanding the project, and the rules for working on it.
+- [Training-Guide.md](Training-Guide.md): running it day to day.
+- [Fallback-Guide.md](Fallback-Guide.md): a new PC.
+- [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md): rebuilding everything.
+- [credits.csv](credits.csv): outside assets.
+- `presentation/README.md`: the deck.
+
+## Tech stack and outside services
+
+| Part | What | Version / limits |
+|---|---|---|
+| Language | Python | 3.14.7 on the owner's PC; CI on 3.12 |
+| Model and data | scikit-learn (Random Forest, GroupKFold), pandas, numpy, scipy, joblib, pyyaml | Exact versions in `requirements-lock.txt` |
+| Page build | matplotlib (charts), nbconvert (notebooks), mistune (documents), PyMuPDF (slide images) | `site_build/requirements-site.txt` |
+| Presentation | Playwright (Chromium) and python-pptx, for `site_build/export_deck.py` | `requirements-dev.txt` |
+| Tests | pytest; GitHub Actions runs them on every push | `.github/workflows/tests.yml` |
+| Fonts | Inter and Space Grotesk on the page; Libre Baskerville and Public Sans in the deck. All are self-hosted, under the SIL Open Font License. | [credits.csv](credits.csv) |
+| Hosting | Static files served by the schirko.com portfolio site (Coolify on the company VPS, deployed from the Schirko repository) | Owned by that project |
+| Outside data | WHO "Life Expectancy" (Kaggle); UCDP Battle-Related Deaths v26.1 (CC BY 4.0); EM-DAT epidemics (local only) | Downloaded by hand once; no API, no keys |
+| Outside services and keys | None at run time. No API keys exist. | — |
+| Local AI models | None. Claude was used as a development tool only. | — |
+
+## Decisions
+
+Decisions before 2026-12-22 are recorded after the fact. "Not recorded" means the reasoning wasn't
+written down at the time.
+
+| Date | Decision | Options considered | Why | Revisit if |
+|---|---|---|---|---|
+| — | Config-driven pipeline: dataset knowledge lives in `config/who_life_expectancy.yaml` (milestone 4) | Not recorded | A second dataset can be swapped in without rewriting code | A dataset needs logic that YAML can't express |
+| — | Report the unseen-country score (GroupKFold by country) as the honest number (milestone 8) | Random split only; both | A random split leaks a country's other years into training | Never, for this data |
+| — | Keep the Random Forest after the Model Showdown (milestone 12) | Gradient Boosting, Hist Gradient Boosting, Linear Regression | All tree models scored about the same on unseen countries, so the data, not the algorithm, limits accuracy | A new data source changes the ranking |
+| — | Learn clipping limits inside each split (FoldWinsorizer) and stop clipping the target (milestone 16) | Clip on all rows (the old way) | Removes a leak; measured four ways | — |
+| — | Treat 0% health spending as missing (milestone 21) | Keep zeros | 606 rows of zeros are "not reported", not zero | WHO publishes corrected figures |
+| 2026-11-15 | Remove Streamlit; publish a static page (milestone 17) | Keep the app on the VPS | An app nobody needs is code to maintain; every portfolio project is a static page under schirko.com/scott | An interactive feature becomes the point of the project |
+| 2026-11-16 | This project writes only its own folder in the portfolio | Edit the card directly | One owner per file avoids clashes between projects | — |
+| — | Reject the outside-data step (milestone 25) | Keep conflict, epidemic or reporting-quality inputs | None of them improved unseen-country accuracy, and the reporting signals made it worse | Better-matched outside data appears |
+| 2026-11-28 | EM-DAT data kept off git (milestone 26) | Keep it committed | EM-DAT's terms forbid redistribution | — |
+| 2026-12-19 | Make the presentation exports from the deck source with `export_deck.py` | Export by hand from Claude Slides | Claude's pages can't be operated by the browser tools, and the build is repeatable | — |
+| 2026-12-23 | Keep the owner's name on the project page and deck | Replace it with "IntelliDec LLC" | Instructions v15 name schirko.com/scott as the employer portfolio, where the owner may be named | The page moves off the employer portfolio |
+| 2026-12-22 | Self-host the fonts and strip the notebook export's scripts | Keep Google Fonts and the CDN scripts; add integrity hashes | Nothing loads from another site, visitors' addresses aren't sent to Google, and the pages work under a strict security policy. The notebooks have no equations, diagrams or widgets, so the scripts did nothing. | A notebook needs equations: render them to images instead |
+| 2026-12-22 | Keep `DOCUMENTATION.md` as the main record and add this guide beside it | Rename it to this file's name | The standard's rule 4 says don't rename; the published page and links use the old name | — |
+
+## Steps
+
+Every step from the start, with what was built, why and how it was checked, is in
+[DOCUMENTATION.md](DOCUMENTATION.md):
+- the **Build Log: What, Why and How** table (milestones 1–26);
+- the milestone sections before it ("Outlier Clipping Leak Check (Milestone 16)" through
+  "Disaster Recovery (Milestone 26)").
+
+Steps from 2026-12-22 on are recorded below and in the change log.
+
+### Step 27: Security checklist v3 and docs standard v11 (2026-12-22)
+
+**What.**
+1. **Security checklist.** The IntelliDec security checklist (version 3) was worked through for
+   this project, and every row was filled in [Security.md](Security.md). The result:
+   - 12 Done;
+   - 2 Partly (E2, E3);
+   - 0 Not yet;
+   - 20 Doesn't apply;
+   - 19 Shared (mostly the schirko.com site, which serves the pages).
+
+   That is 53 items in all.
+2. **Fixed during the review.**
+   - The page loaded Google Fonts. Each notebook page loaded require.js and MathJax from a CDN
+     without integrity checks, plus inline settings and a Mermaid loader.
+   - The fonts are now served from the page's own `fonts/` folder. The build removes the
+     notebook export's scripts (`strip_notebook_scripts` in `build_site.py`).
+   - Links from the published documents to documents that aren't published now go to GitHub
+     instead of to missing pages.
+3. **Docs standard.** The Project Documents Standard (version 11) was adopted. New files:
+   - Project-Brief
+   - this guide
+   - Site-Milestones
+   - Enhancements-and-Bugs
+   - Security
+   - Fallback-Guide
+   - Training-Guide
+   - Learning-Guide
+   - credits.csv
+
+   DISASTER_RECOVERY.md gained "Emergency plan" and "Restore tests" sections. The owner's name was
+   replaced with "the owner" in every document, the README and code comments (rule 13). The
+   "Still open" items moved to Enhancements-and-Bugs.
+
+**Why.** IntelliDec Desk asked every project to record its security checks and documents in one
+shared format. The checklist found a real gap: outside scripts with no integrity checks, and fonts
+that sent visitors' addresses to Google. It was cheaper to fix than to record.
+
+**How it was checked.**
+- `python -m pytest`: 45 passed and 1 skipped in Claude's workspace (the skip is the local-only
+  EM-DAT table). The owner runs the full suite on the PC before pushing.
+- The site-build test now asserts:
+  - no outside `<script>` or `<link>`;
+  - no Google Fonts;
+  - no scripts in the notebook pages;
+  - the fonts are present;
+  - every relative link between documents points to a page that exists.
+- The built page and a notebook page were opened in a headless browser with the portfolio's
+  `backbar.css`: 0 outside requests, the fonts loaded, and the screenshots looked as before.
+- History secret scan: 40 commits, no matches.
+- `pip-audit` on the lock file: one advisory with no fix released, in a function the project
+  never calls (E4).
+
+## Change log
+
+How each change is checked: run `python -m pytest`, then build the page and open it. Rows
+before 2026-12-22 are in DOCUMENTATION.md's build log, which says how each milestone was
+checked.
+
+| Date | What changed | How it was checked |
+|---|---|---|
+| 2026-12-23 | Instructions v15 applied: Site-Milestones "Instructions: 15"; E5 and E10 closed (name allowed on schirko.com/scott); Security, Project Brief and Learning Guide updated to match; DISASTER_RECOVERY.md links Shared-Infrastructure-Recovery.md; git-command rule now starts with `cd`. Security checklist reply sent to the Desk. | Full test suite (DR test checks the milestone line); documents re-read |
+| 2026-12-22 | Security checklist v3 filled in (Security.md). Fonts self-hosted; notebook pages carry no scripts; document links fixed. Docs standard v11 adopted (new documents listed in Step 27). Owner's name replaced by role in documents and comments. DISASTER_RECOVERY.md: emergency plan and restore tests added, milestone 27. | 45 passed and 1 skipped (workspace); headless-browser check of the built pages; history secret scan; pip-audit |

@@ -11,7 +11,7 @@ What it does (same recipe as the meat-prices project, decision D36 there):
   4. Turns docs/DOCUMENTATION.md into an HTML page.
   Every page gets a "back" bar and a noindex tag.
 
-Where it writes: the folder named by SITE_DIR in .env (Scott's PC: the Schirko
+Where it writes: the folder named by SITE_DIR in .env (the owner's PC: the Schirko
 portfolio folder, served at schirko.com/scott/life-expectancy/). With no SITE_DIR
 it writes to a git-ignored site/ folder inside the project.
 
@@ -121,7 +121,7 @@ NOTEBOOKS = {
 }
 DOC_PAGES = {"FINDINGS.md": "Findings", "DOCUMENTATION.md": "Project documentation"}
 
-# The presentation (milestone 24). Scott exports it from the Slides deck's Share > Export
+# The presentation (milestone 24). The owner exports it from the Slides deck's Share > Export
 # menu into presentation/; the build publishes whichever files exist under these names,
 # makes the slide images and cover from the PDF, and adds a section to the page.
 # file -> (label, note)
@@ -207,6 +207,10 @@ def showdown(diag: dict) -> list:
 
 def make_charts(diag: dict) -> None:
     (SITE_DIR / "images").mkdir(parents=True, exist_ok=True)
+    fonts = SITE_DIR / "fonts"
+    fonts.mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "site_build" / "fonts").glob("*.woff2"):
+        shutil.copy2(f, fonts / f.name)
     g = diag["group_cv"]
 
     # 1. Two honest scores: random split vs unseen countries (per fold)
@@ -316,6 +320,16 @@ def make_fairness_chart(fair: dict) -> None:
 
 
 # ------------------------------------------------------------ notebooks/docs
+def strip_notebook_scripts(html: str) -> str:
+    """Remove the scripts nbconvert's lab template adds: require.js and MathJax from a CDN,
+    MathJax's inline configuration, and a Mermaid loader. These notebooks have no
+    equations, diagrams or widgets, so the scripts do nothing here, but they load code
+    from another site without integrity checks and add inline scripts that a strict
+    Content Security Policy would block (security checklist S11, S24; 2026-12-22).
+    If a notebook ever needs equations, render them to images instead."""
+    return re.sub(r"<script\b[^>]*>.*?</script>\s*", "", html, flags=re.S | re.I)
+
+
 def export_notebooks() -> str:
     out = SITE_DIR / "notebooks"
     out.mkdir(parents=True, exist_ok=True)
@@ -324,6 +338,7 @@ def export_notebooks() -> str:
     for i, (fname, (title, blurb)) in enumerate(NOTEBOOKS.items(), 1):
         nb = nbformat.read(ROOT / "notebooks" / fname, as_version=4)
         html, _ = exporter.from_notebook_node(nb)
+        html = strip_notebook_scripts(html)
         html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + BACK_BAR, html, count=1)
         html = html.replace("<head>", "<head>" + NOINDEX + BACKBAR_CSS, 1)
         # Let the shared bar run edge to edge: move the notebook template's page margin onto its content
@@ -465,13 +480,22 @@ def presentation_html() -> str:
 </div>"""
 
 
+def _doc_link(m: "re.Match") -> str:
+    """A link from one document to another: published documents go to their page here;
+    the rest (task list, security, guides) go to the file on GitHub, so no link breaks."""
+    name, anchor = m.group(1), m.group(2) or ""
+    if f"{name}.md" in DOC_PAGES:
+        return f'href="{name}.html{anchor}"'
+    return f'href="{GITHUB}/blob/master/docs/{name}.md{anchor}"'
+
+
 def export_docs() -> None:
     out = SITE_DIR / "docs"
     out.mkdir(parents=True, exist_ok=True)
     md = mistune.create_markdown(plugins=["table", "strikethrough"])
     for fname, title in DOC_PAGES.items():
         body = md((ROOT / "docs" / fname).read_text(encoding="utf-8"))
-        body = re.sub(r'href="([^"#]+)\.md(#[^"]*)?"', r'href="\1.html\2"', body)
+        body = re.sub(r'href="([^":#/]+)\.md(#[^"]*)?"', _doc_link, body)
         page = DOC_PAGE.format(noindex=NOINDEX, backbar_css=BACKBAR_CSS, back=BACK_BAR, title=title, body=body)
         (out / (Path(fname).stem + ".html")).write_text(page, encoding="utf-8")
 

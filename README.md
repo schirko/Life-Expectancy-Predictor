@@ -117,7 +117,7 @@ from the notebooks; its charts come from `python -m site_build.presentation_char
 
 `python -m site_build.build_site` redraws the charts from the saved results,
 fills in the numbers, exports the eight notebooks and the docs, and
-writes the page to `SITE_DIR` from `.env` (copy `.env.example`; on Scott's PC
+writes the page to `SITE_DIR` from `.env` (copy `.env.example`; on the owner's PC
 this is the Schirko portfolio folder served at schirko.com/scott/life-expectancy/).
 Without `SITE_DIR` it writes to a git-ignored `site/` folder. After building,
 push this repo, then push the Schirko repo so Coolify redeploys.

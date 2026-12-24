@@ -1,4 +1,4 @@
-# Exact package versions from Scott's working venv (Python 3.14.7, Windows), 2026-11-28.
+# Exact package versions from the owner's working venv (Python 3.14.7, Windows), 2026-11-28.
 # Used by docs/DISASTER_RECOVERY.md to rebuild an identical environment:
 #     pip install -r requirements-lock.txt
 # requirements.txt / requirements-dev.txt stay as the loose, minimum-version lists
