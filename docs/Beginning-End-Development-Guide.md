@@ -49,6 +49,16 @@ model has never seen.
 | Outside services and keys | None at run time. No API keys exist. | — |
 | Local AI models | None. Claude was used as a development tool only. | — |
 
+## Data sources
+
+Added 2026-12-25 (Docs standard 12, section 3.3). Checksums are in [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) section 3.
+
+| Source | What it gives | Terms | Download date |
+|---|---|---|---|
+| WHO "Life Expectancy" dataset, via Kaggle (`data/Life_Expectancy_WHO_Data.csv`) | 2,928 country-years, 2000–2015, life expectancy and 18 indicators | Public Kaggle dataset; WHO figures | Not recorded (before milestone 4) |
+| UCDP Battle-Related Deaths v26.1 (`data/external/BattleDeaths_v26_1_conf.csv`) | Conflict deaths by country-year | CC BY 4.0, credited on the page and in FINDINGS | 2026-11-24 (milestone 25) |
+| EM-DAT, CRED / UCLouvain (`data/external/emdat_epidemics_2000_2015.xlsx`) | Epidemic events, 2000–2015 | Free account; redistribution not allowed, so kept local and git-ignored | 2026-11-24 (milestone 25) |
+
 ## Decisions
 
 Decisions before 2026-12-22 are recorded after the fact. "Not recorded" means the reasoning wasn't
@@ -69,6 +79,8 @@ written down at the time.
 | 2026-12-24 | Publish the page as “The 0.96 That Wasn’t: Stress-Testing a Life Expectancy Model”; the project, repository and folder keep the name Life Expectancy Predictor | “Not Your Average Life Expectancy Predictor”; “Life Expectancy, Honestly”; “Beyond the Classroom Model” | “Life Expectancy Predictor” is a common first project; the new title leads with what sets this one apart (the flattering score taken apart) and keeps “life expectancy” for scanning. The number in the page title comes from the results, not typed. | The random-split score changes |
 | 2026-12-23 | Keep the owner's name on the project page and deck | Replace it with "IntelliDec LLC" | Instructions v15 name schirko.com/scott as the employer portfolio, where the owner may be named | The page moves off the employer portfolio |
 | 2026-12-22 | Self-host the fonts and strip the notebook export's scripts | Keep Google Fonts and the CDN scripts; add integrity hashes | Nothing loads from another site, visitors' addresses aren't sent to Google, and the pages work under a strict security policy. The notebooks have no equations, diagrams or widgets, so the scripts did nothing. | A notebook needs equations: render them to images instead |
+| — | Save every result as JSON in `model/` and build the page, notebooks and deck from those files | Type numbers into the page and documents | Tests can check that every published number matches the results (BR-12); a retrain updates everything | A number is typed by hand (E24 finds the last ones) |
+| 2026-12-24 | Read the milestone line and Milestones section from `Site-Milestones.md` at every build | Type them into the page | The file the Desk reads is the one source; the page can't drift from it (BR-16) | — |
 | 2026-12-22 | Keep `DOCUMENTATION.md` as the main record and add this guide beside it | Rename it to this file's name | The standard's rule 4 says don't rename; the published page and links use the old name | — |
 
 ## Steps
@@ -142,6 +154,7 @@ checked.
 
 | Date | What changed | How it was checked |
 |---|---|---|
+| 2026-12-25 | First code review (Local-LLM-Lab, commit `2617fa0`) saved as `docs/code-reviews/2026-12-25-Code-Review.md`; its eight owner-approved items filed as E18–E25. Technical-Design.md brought to template version 3 (Size column, decisions pointing to the Decisions table, test machine named, review row with link) and matched to `4bb269c`, which holds the BR-16 work (closes E25). Instructions v16 and Docs standard 12 adopted: Data sources table added; notebooks' environment cell filed as E26. | Review file copied byte-for-byte from the Desk's attachment; tests 46 passed, 1 skipped in Claude's workspace |
 | 2026-12-24 | Milestone line under the page title ("All 27 milestones done · last: …") linked to a new Milestones section, both read from Site-Milestones.md at every build (asked for by the portfolio project). Done dates filled in from the git history for milestones 8–12 and 14–26; milestone names no longer mention the retired app. | New test for the line and table; full suite 46 passed, 1 skipped; page screenshotted at 1280 px and 390 px |
 | 2026-12-24 | New public title “The 0.96 That Wasn’t: Stress-Testing a Life Expectancy Model”: page title, heading and lede (the number filled from `metadata.json`), back-bar label and document page titles; deck cover eyebrow (deck source, Claude Slides artifact and the three exports); README subtitle; new card screenshot. Card text sent to the owner for the portfolio project. | Page built and screenshotted at 1440 px and 390 px; deck PDF cover rendered; tests run |
 | 2026-12-24 | Technical-Design.md written (Desk pilot, template version 1), matching code at `2617fa0`: architecture diagram, data model, interfaces, 15 business rules each tied to its code and test, decisions, quality, known gaps. Three rules have no direct test (E14–E16); the saved forest needing clipped inputs logged as E17. | Each claim checked against the code; `train_model.py` re-run in a scratch copy (37 s, R² 0.9603 / 0.901 reproduced); tests 45 passed, 1 skipped |

@@ -1,8 +1,8 @@
 # Technical Design: Life Expectancy Predictor
 
-- **Last updated:** 2026-12-24 (BR-16 added the same day)
-- **Matches code at:** `2617fa0` (master). Only documents have changed since.
-- **Template version:** 1
+- **Last updated:** 2026-12-25
+- **Matches code at:** `4bb269c` (master), which adds BR-16 to the reviewed commit `2617fa0`.
+- **Template version:** 3
 
 This is the one place that explains how the code is built. It was checked against the code at the
 commit above, not written from memory. The business view is in [Project-Brief.md](Project-Brief.md).
@@ -64,17 +64,19 @@ that the documents quote those files correctly.
 
 There is no database. Everything is files in the project folder.
 
-| Table or file | Key fields | Holds personal data? | Where it lives | Backed up by |
-|---|---|---|---|---|
-| `data/Life_Expectancy_WHO_Data.csv` | Country, Year, Status, Life expectancy, 18 indicators; 2,928 rows | No (country-level statistics) | git | git; SHA-256 in DISASTER_RECOVERY.md section 3 |
-| `data/clean_data.csv` | Same keys, cleaned and gap-filled | No | git | Rebuilt by `train_model.py` |
-| `data/external/BattleDeaths_v26_1_conf.csv` | UCDP conflict deaths by country-year | No | git (CC BY 4.0) | git; checksum in DISASTER_RECOVERY.md |
-| `data/external/emdat_epidemics_2000_2015.xlsx` and `outside_data_by_country_year.csv` | EM-DAT epidemic events, and the joined outside-data table | No | **Local only, git-ignored** (redistribution not allowed) | The owner's local backup; can be downloaded again |
-| `model/metadata.json` | Scores, predictors, training clip limits | No | git | Rebuilt by `train_model.py` |
-| `model/diagnostics.json` | Cross-validation results, per-country errors, showdown, importance, partial dependence, missingness | No | git | Rebuilt by `train_model.py` |
-| `model/{leak_check,fairness_check,interval_calibration,shrinkage_check,outside_data_check,tuning_results}.json` | One result file per analysis | No | git | Rebuilt by its script (order in DISASTER_RECOVERY.md section 5) |
-| `model/rf_model.joblib` | The trained forest (200 trees, about 38 MB). It expects **already-clipped** inputs (gap E17). | No | git | Rebuilt by `train_model.py` |
-| `notebooks/oof_predictions.csv` | Out-of-fold predictions for notebooks 05–06 | No | git | Rebuilt by notebook 03 |
+| Table or file | Key fields | Size | Holds personal data? | Where it lives | Backed up by |
+|---|---|---|---|---|---|
+| `data/Life_Expectancy_WHO_Data.csv` | Country, Year, Status, Life expectancy, 18 indicators | 2,928 rows, 0.3 MB | No (country-level statistics) | git | git; SHA-256 in DISASTER_RECOVERY.md section 3 |
+| `data/clean_data.csv` | Same keys, cleaned and gap-filled | 2,928 rows, 0.3 MB | No | git | Rebuilt by `train_model.py` |
+| `data/external/BattleDeaths_v26_1_conf.csv` | UCDP conflict deaths by country-year | 1,650 rows, 0.3 MB | No | git (CC BY 4.0) | git; checksum in DISASTER_RECOVERY.md |
+| `data/external/emdat_epidemics_2000_2015.xlsx` and `outside_data_by_country_year.csv` | EM-DAT epidemic events, and the joined outside-data table | Small; not measured here (local only) | No | **Local only, git-ignored** (redistribution not allowed) | The owner's local backup; can be downloaded again |
+| `model/metadata.json` | Scores, predictors, training clip limits | 5 KB | No | git | Rebuilt by `train_model.py` |
+| `model/diagnostics.json` | Cross-validation results, per-country errors, showdown, importance, partial dependence, missingness | 72 KB | No | git | Rebuilt by `train_model.py` |
+| `model/{leak_check,fairness_check,interval_calibration,shrinkage_check,outside_data_check,tuning_results}.json` | One result file per analysis | 1–29 KB each | No | git | Rebuilt by its script (order in DISASTER_RECOVERY.md section 5) |
+| `model/rf_model.joblib` | The trained forest (200 trees). It expects **already-clipped** inputs (gap E17). | 40 MB | No | git | Rebuilt by `train_model.py` |
+| `notebooks/oof_predictions.csv` | Out-of-fold predictions for notebooks 05–06 | 2,928 rows, 0.1 MB | No | git | Rebuilt by notebook 03 |
+
+Sizes measured in Claude's workspace on 2026-12-25 at commit `4bb269c`.
 
 Backup and rebuild steps: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
 
@@ -117,22 +119,26 @@ Backup and rebuild steps: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
 
 ## 6. Key design decisions
 
-The reasons are written out once, in the Decisions table of the Development Guide. The plain-language
-lessons are in [Learning-Guide.md, "What was learned"](Learning-Guide.md#what-was-learned).
+Each decision's home is the Decisions table in [Beginning-End-Development-Guide.md](Beginning-End-Development-Guide.md#decisions)
+(options considered, why, revisit if); the third column names its row by date and wording. The Learning
+Guide has the plain-language lesson where there is one.
 
-| Decision | Alternatives considered | Why | Learning Guide |
+| Decision | Why, in one line | Decisions table row | Learning Guide (if any) |
 |---|---|---|---|
-| All dataset knowledge in one YAML config | Hard-coded columns in the scripts | Another WHO-style CSV can be used without code changes | [What was built](Learning-Guide.md#what-was-built-in-one-page) |
-| Country-held-out score (GroupKFold) is the headline | A random split only | A random split leaks a country's other years | [What was learned](Learning-Guide.md#what-was-learned): "The test matters more than the model" |
-| Clipping inside each training split (`FoldWinsorizer`) | Clipping all rows first | Removes a leak; measured four ways | "Leaks hide in cleaning" |
-| Random Forest kept | Gradient Boosting, Hist Gradient Boosting, Linear Regression | All tree models tie on unseen countries; the data is the limit | "The test matters more than the model" |
-| Results saved as JSON, and the page built from them | Typing numbers into the page | The tests can check that documents match results | Rules 8 and 3 in [Rules for working on this project](Learning-Guide.md#rules-for-working-on-this-project) |
-| Static page, no app | Streamlit on the server | Nothing to run or secure on the server | [What was built](Learning-Guide.md#what-was-built-in-one-page) |
-| Self-hosted fonts and no notebook scripts | Google Fonts, CDN scripts | No outside requests; works under a strict CSP | Rule 3 |
+| All dataset knowledge in one YAML config | Another WHO-style CSV can be used without code changes | — "Config-driven pipeline" (milestone 4) | [What was built](Learning-Guide.md#what-was-built-in-one-page) |
+| Country-held-out score (GroupKFold) is the headline | A random split leaks a country's other years | — "Report the unseen-country score" (milestone 8) | [What was learned](Learning-Guide.md#what-was-learned): "The test matters more than the model" |
+| Clipping inside each training split (`FoldWinsorizer`) | Removes a leak; measured four ways | — "Learn clipping limits inside each split" (milestone 16) | "Leaks hide in cleaning" |
+| Random Forest kept | All tree models tie on unseen countries; the data is the limit | — "Keep the Random Forest" (milestone 12) | "The test matters more than the model" |
+| Results saved as JSON; page, notebooks and deck built from them | Tests can check every published number against the results | — "Save every result as JSON" (added 2026-12-25) | [Rules](Learning-Guide.md#rules-for-working-on-this-project), rule 8 |
+| Static page, no app | Nothing to run or secure on the server | 2026-11-15 "Remove Streamlit; publish a static page" | [What was built](Learning-Guide.md#what-was-built-in-one-page) |
+| The build writes only its own folder in the portfolio | One owner per file avoids clashes between projects | 2026-11-16 | Rule 1 |
+| Presentation exports made from the deck source | Repeatable, no hand export | 2026-12-19 | — |
+| Self-hosted fonts and no notebook scripts | No outside requests; works under a strict CSP | 2026-12-22 | Rule 3 |
+| Milestones read from `Site-Milestones.md` at every build | One source for the Desk and the page | 2026-12-24 | Rule 16 |
 
 ## 7. Quality
 
-- **Tests:** 46 pytest tests in `tests/`, checking:
+- **Tests:** pytest tests in `tests/`, checking:
   - cleaning;
   - config;
   - leak-free clipping;
@@ -142,14 +148,16 @@ lessons are in [Learning-Guide.md, "What was learned"](Learning-Guide.md#what-wa
   - the page build;
   - disaster recovery.
 
-  Run them with `python -m pytest -q`. At `2617fa0`, Claude's workspace (a fresh clone, Linux,
-  Python 3.13.18) gives **45 passed, 1 skipped** in about 14 s. The skipped
-  test needs the local-only EM-DAT table. On the owner's PC all 46 pass (last full run reported
-  at milestone 26). GitHub Actions runs the suite on every push.
+  47 tests at `4bb269c` (BR-16 added one). Run them with `python -m pytest -q`.
+  - **Claude's workspace** (a fresh clone, Linux, Python 3.13), 2026-12-25: **46 passed, 1 skipped**
+    in about 7 s. The skipped test needs the local-only EM-DAT table.
+  - **The owner's PC** (Windows, Python 3.14.7, with the EM-DAT table): all pass; last full run
+    reported at milestone 26 (46 then). The owner runs the full suite before each push.
+  - GitHub Actions runs the suite on every push (same skip as Claude's workspace).
 - **Performance and limits:**
-  - `python train_model.py` took **37 s** in Claude's workspace (2 CPU cores) on 2026-12-24. It
+  - `python train_model.py` took **37 s** in Claude's workspace (2 CPU cores, Linux) on 2026-12-24. It
     reproduced the saved scores: random-split R² 0.9603, country-fold R² 0.901.
-  - The saved forest is about 38 MB.
+  - The saved forest is about 40 MB (39.6 million bytes).
   - The data covers 183 countries over 2000–2015. The model is not meant for years outside that
     range or for sub-national data.
 - **Security:** see [Security.md](Security.md) (checklist version 3).
@@ -167,12 +175,15 @@ lessons are in [Learning-Guide.md, "What was learned"](Learning-Guide.md#what-wa
 - **Saved forest needs clipped inputs.** `model/rf_model.joblib` is the forest alone and expects
   inputs that are already clipped. Anyone loading it must clip first, using `clip_limits_train`
   in `metadata.json`. Saving the whole pipeline would remove that trap (E17).
+- **Code review items.** Eight items from the 2026-12-25 review: the build's folder guard (E18), hand-typed numbers on the page including one wrong caption (E24), and six small ones (E19–E23).
 - **Dependency advisory.** One advisory in a dependency has no fix released yet. It is re-checked
   monthly (E4).
 
 ### Code reviews
 
-The local-model code audit from Local-LLM-Lab will be recorded here. This project is its pilot.
+| Date | Reviewer | Scope | Worth doing | Already fine | Wrong | Tasks created | Review |
+|---|---|---|---|---|---|---|---|
+| 2026-12-25 | Local-LLM-Lab: qwen2.5-coder:14b, deepseek-coder-v2:16b, qwen3-coder:30b, checked by Claude | Commit `2617fa0`, all code except notebooks (41 files, 3,977 lines) | 13 findings = 6 items, plus 2 items found by Claude (8 in all: CR-2026-12-25-1 to -8) | 228 | 158 | E18 (CR-1), E19 (CR-2), E20 (CR-3), E21 (CR-4), E22 (CR-5), E23 (CR-6), E24 (CR-7), E25 (CR-8, closed 2026-12-25) | [2026-12-25 review](code-reviews/2026-12-25-Code-Review.md) |
 
-| Date | Reviewer | Scope | Worth doing | Already fine | Wrong | Tasks created |
-|---|---|---|---|---|---|---|
+The review's overall verdict: healthy, careful code with no critical issue. BR-16's code was not in the
+reviewed commit; it goes into the next review.

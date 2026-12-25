@@ -26,6 +26,14 @@ starts with "Desk:".
 | E15 | Enhancement | Technical design BR-10: add tests for the uncertainty band. The raw band is the trees' 10th–90th percentile; `needed_factor` returns the smallest stretch reaching the target coverage; cross-fitted per-group coverage stays near 80%. | Medium |
 | E16 | Enhancement | Technical design BR-11: add a test that the six mislabelled countries are counted as Developed in the fairness and band checks. | Low |
 | E17 | Enhancement | Save the whole pipeline (clipping + forest) as the model file, or a second file next to it, so a loaded model can't be given unclipped inputs by mistake. Update DISASTER_RECOVERY.md expected files. | Low |
+| E18 | Enhancement | CR-2026-12-25-1 (code review, medium): let the page build write only to its own folder. Also refuse any SITE_DIR whose last folder isn't `life-expectancy` (except the default `site/` inside the project), with a test that tries another project's folder name. | Medium |
+| E19 | Enhancement | CR-2026-12-25-2 (code review, low): remove the duplicate reads of `deck.json` and `BLOB_MAP.json` and the inner `datauri` in `site_build/export_deck.py:build_pages`. | Low |
+| E20 | Bug | CR-2026-12-25-3 (code review, low): a config file with a YAML syntax error or a non-mapping top level should raise ConfigError naming the file, as BR-5 promises. | Low |
+| E21 | Enhancement | CR-2026-12-25-4 (code review, low): in `analysis/outside_data_check.py`, replace the assert with an error that lists the first few country-years missing outside data. | Low |
+| E22 | Enhancement | CR-2026-12-25-5 (code review, low): make `test_test_rows_do_not_move_the_limits` prove its name: fit the pipeline on a training split and check its clip limits equal training-only limits and differ from all-row limits. | Low |
+| E23 | Enhancement | CR-2026-12-25-6 (code review, low): tighten the "no outside resources" test to catch `//` addresses, CSS `url()`/`@import`, and hosts that only start with an allowed name. | Low |
+| E24 | Bug | CR-2026-12-25-7 (code review, medium): the Somalia caption says three missing inputs, the results say four. Fix it and fill the remaining hand-typed numbers (test count, 586 held-out rows, 181 of 183, 606 zeros, 121 conflict years) from the saved results. | Medium |
+| E26 | Enhancement | Docs standard 12, section 3.14: each notebook's first cell prints the computer name, Python version and date it ran. Needs the notebooks re-run on the owner's PC in PyCharm. | Low |
 
 ## Closed
 
@@ -38,3 +46,4 @@ starts with "Desk:".
 | E8 | Enhancement | Desk: security checklist S21. Say what to record when `pip-audit` reports an advisory that has no fixed version and is in a function the project never calls. Suggest: "Done, with the reason recorded, plus a monthly re-check task". Without this, projects may mark it Partly or leave it unrecorded. Adopted by the Desk in checklist version 3 (letter of 2026-12-23). | Low | 2026-12-24 |
 | E9 | Enhancement | Desk: security checklist S50 and the AI tag. For a project that trains only a classical model from pinned libraries (scikit-learn), S50 is fully met by S21's lock file and scan. Say so in one line, so such projects don't hunt for model files to pin. Adopted by the Desk in checklist version 3 (letter of 2026-12-23). | Low | 2026-12-24 |
 | E11 | Enhancement | Desk: security checklist, the "Hosted by" line. Name where the hosted project lists "what its pages add" for the host's processor list (S40). The template has no slot for it; this project put it under Privacy and legal. Adopted by the Desk in checklist version 3 (letter of 2026-12-23). | Low | 2026-12-24 |
+| E25 | Enhancement | CR-2026-12-25-8 (code review, medium): commit the BR-16 work and correct Technical-Design.md's "Matches code at" line. Committed as `4bb269c` by the owner; the line now names it. | Medium | 2026-12-25 |

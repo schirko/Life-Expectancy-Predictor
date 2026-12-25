@@ -3,10 +3,10 @@
 ## Current Status
 
 - **Status:** Done
-- **Updated:** 2026-12-24
+- **Updated:** 2026-12-25
 - **Summary:** All 27 milestones are done and the project page is live at https://schirko.com/scott/life-expectancy/. The remaining work is small open items in Enhancements-and-Bugs.md.
-- **Docs standard:** 11
-- **Instructions:** 15
+- **Docs standard:** 12 (partial, see E26)
+- **Instructions:** 16
 - **Security checklist:** 3
 
 | # | Milestone | Status | Target date | Done date |
