@@ -271,6 +271,7 @@ people live", makes the slide images and cover from the PDF, and publishes them.
   - Fallback-Guide.md
   - Training-Guide.md
   - Learning-Guide.md
+  - Technical-Design.md (added 2026-12-24)
   - credits.csv
 
   All of them are in git; restore them from the repository.

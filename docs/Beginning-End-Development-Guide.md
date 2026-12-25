@@ -26,6 +26,7 @@ model has never seen.
 - [Site-Milestones.md](Site-Milestones.md): status.
 - [Enhancements-and-Bugs.md](Enhancements-and-Bugs.md): the task list.
 - [Security.md](Security.md)
+- [Technical-Design.md](Technical-Design.md): how the code is built, business rules and their tests.
 - [Learning-Guide.md](Learning-Guide.md): understanding the project, and the rules for working on it.
 - [Training-Guide.md](Training-Guide.md): running it day to day.
 - [Fallback-Guide.md](Fallback-Guide.md): a new PC.
@@ -140,6 +141,8 @@ checked.
 
 | Date | What changed | How it was checked |
 |---|---|---|
+| 2026-12-24 | Technical-Design.md written (Desk pilot, template version 1), matching code at `2617fa0`: architecture diagram, data model, interfaces, 15 business rules each tied to its code and test, decisions, quality, known gaps. Three rules have no direct test (E14–E16); the saved forest needing clipped inputs logged as E17. | Each claim checked against the code; `train_model.py` re-run in a scratch copy (37 s, R² 0.9603 / 0.901 reproduced); tests 45 passed, 1 skipped |
+| 2026-12-24 | Fonts and notebook-script fix published (Schirko push) | Live page checked in a browser: Google Fonts gone, the font files return 200, the notebook page has 0 scripts, 0 outside requests |
 | 2026-12-24 | The Desk's answers applied: E8, E9 and E11 closed (adopted in checklist version 3); Security.md gets the "Adds for schirko.com's S40: none" line and S50 "See S21"; deck charts stay in docs\presentation_charts\ | Documents re-read; tests run |
 | 2026-12-23 | Instructions v15 applied: Site-Milestones "Instructions: 15"; E5 and E10 closed (name allowed on schirko.com/scott); Security, Project Brief and Learning Guide updated to match; DISASTER_RECOVERY.md links Shared-Infrastructure-Recovery.md; git-command rule now starts with `cd`. Security checklist reply sent to the Desk. | Full test suite (DR test checks the milestone line); documents re-read |
 | 2026-12-22 | Security checklist v3 filled in (Security.md). Fonts self-hosted; notebook pages carry no scripts; document links fixed. Docs standard v11 adopted (new documents listed in Step 27). Owner's name replaced by role in documents and comments. DISASTER_RECOVERY.md: emergency plan and restore tests added, milestone 27. | 45 passed and 1 skipped (workspace); headless-browser check of the built pages; history secret scan; pip-audit |

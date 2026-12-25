@@ -22,6 +22,10 @@ starts with "Desk:".
 | E4 | Security | S21: run `pip-audit -r requirements-lock.txt` monthly. When the image library releases a fixed version, raise it in `requirements-lock.txt`, run the tests, and record it in the change log. | Low |
 | E6 | Enhancement | Owner: decide whether to purge the EM-DAT files from older git history. They were removed from the current tree in milestone 26, but EM-DAT's terms forbid redistribution and the repository is public. Purging rewrites history, so it needs the owner's OK. | Medium |
 | E7 | Enhancement | Sub-national data: the one remaining idea for accuracy (noted in FINDINGS, not planned). | Low |
+| E14 | Enhancement | Technical design BR-4: add a test that rows with no life-expectancy value are dropped by `load_and_clean`. | Low |
+| E15 | Enhancement | Technical design BR-10: add tests for the uncertainty band. The raw band is the trees' 10th–90th percentile; `needed_factor` returns the smallest stretch reaching the target coverage; cross-fitted per-group coverage stays near 80%. | Medium |
+| E16 | Enhancement | Technical design BR-11: add a test that the six mislabelled countries are counted as Developed in the fairness and band checks. | Low |
+| E17 | Enhancement | Save the whole pipeline (clipping + forest) as the model file, or a second file next to it, so a loaded model can't be given unclipped inputs by mistake. Update DISASTER_RECOVERY.md expected files. | Low |
 
 ## Closed
 
