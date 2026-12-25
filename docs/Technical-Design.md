@@ -1,6 +1,6 @@
 # Technical Design: Life Expectancy Predictor
 
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-24 (BR-16 added the same day)
 - **Matches code at:** `2617fa0` (master). Only documents have changed since.
 - **Template version:** 1
 
@@ -111,7 +111,9 @@ Backup and rebuild steps: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
 | BR-14 | The page build writes only its own folder. Every page is `noindex`, no page loads a script, font or stylesheet from another site, and links between documents never break. | `site_build/build_site.py` (`SITE_DIR` guard, `strip_notebook_scripts`, `_doc_link`) | `test_site_build.py::test_refuses_to_write_the_portfolio_root`, `::test_builds_all_pages_with_back_bar_and_noindex` |
 | BR-15 | The presentation appears on the page only from an export of this deck (first slide checked), and the newest export of each type wins. | `site_build/build_site.py` (`_first_slide_text`, `_presentation_source`, `presentation_html`) | `test_site_build.py::test_presentation_section_only_when_exported`, `::test_deck_source_builds_every_slide` |
 
-15 rules; 3 have no direct test yet (E14, E15, E16).
+| BR-16 | The line under the page title and the Milestones table are read from `docs/Site-Milestones.md` at every build: "All N milestones done · last: …" when every row is Done, otherwise "Milestone k of N · name" for the first row not done. | `site_build/build_site.py` (`read_milestones`, `milestone_line`, `milestones_table`) | `test_site_build.py::test_milestone_line_and_table_come_from_the_milestones_file`, `::test_builds_all_pages_with_back_bar_and_noindex` |
+
+16 rules; 3 have no direct test yet (E14, E15, E16).
 
 ## 6. Key design decisions
 

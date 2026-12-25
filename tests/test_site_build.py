@@ -33,6 +33,9 @@ def test_builds_all_pages_with_back_bar_and_noindex(root, tmp_path):
         html = page.read_text(encoding="utf-8")
         assert "sx-backbar" in html and "/scott/backbar.css" in html, page
         assert 'content="noindex, nofollow"' in html, page
+    index = (site / "index.html").read_text(encoding="utf-8")
+    assert '<p class="ms-line"><a href="#milestones">' in index
+    assert '<h2 id="milestones">' in index and index.count("<tr><td>") >= 27
     index = pages[0].read_text(encoding="utf-8")
     assert "${" not in re.sub(r"<!--.*?-->", "", index, flags=re.S)  # every placeholder was filled
     assert "streamlit" not in index.lower()
@@ -107,3 +110,18 @@ def test_deck_source_builds_every_slide(tmp_path):
     assert titles[0].lower().startswith("can you predict how long people live")
     page = (tmp_path / "viewer.html").read_text(encoding="utf-8")
     assert "/_blob/" not in page and 'name="robots" content="noindex' in page
+
+
+def test_milestone_line_and_table_come_from_the_milestones_file(root, tmp_path):
+    """The line under the page title and the Milestones table are read from
+    docs/Site-Milestones.md at every build (asked for by the portfolio project, 2026-12-24)."""
+    from site_build.build_site import milestone_line, read_milestones
+    rows = read_milestones()
+    assert [r["n"] for r in rows] == list(range(1, len(rows) + 1))
+    line = milestone_line(rows)
+    if all(r["status"] == "Done" for r in rows):
+        assert line.startswith(f"All {len(rows)} milestones done · last: {rows[-1]['name']}")
+    # A project still under way names the first milestone that isn't done.
+    under_way = [dict(r) for r in rows]
+    under_way[-1]["status"] = "In Progress"
+    assert milestone_line(under_way) == f"Milestone {len(rows)} of {len(rows)} · {rows[-1]['name']} (in progress)"

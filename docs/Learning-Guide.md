@@ -116,3 +116,4 @@ One line each, with why. This is the one place they live.
 14. **Run the tests after each change and the full suite before each push.** *Why:* the
     project's quality bar.
 15. **Any TODO found goes on Enhancements-and-Bugs.md.** *Why:* it's the one task list.
+16. **Keep the Site-Milestones.md table in its exact five-column format, and keep "Streamlit" out of milestone names.** *Why:* the page build reads the table into the line under the title and the Milestones section, and a test keeps the retired app's name off the page.

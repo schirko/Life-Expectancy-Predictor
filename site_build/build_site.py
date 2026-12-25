@@ -20,6 +20,7 @@ removed on 2026-11-15, milestone 17).
 """
 from __future__ import annotations
 
+import html as htmllib
 import json
 import os
 import re
@@ -203,6 +204,47 @@ def showdown(diag: dict) -> list:
     """(model name, R² on unseen countries), best first, from diagnostics.json."""
     rows = diag["model_showdown"]["models"]
     return sorted(((r["model"], r["r2_mean"]) for r in rows), key=lambda t: -t[1])
+
+
+MILESTONES_MD = ROOT / "docs" / "Site-Milestones.md"
+
+
+def read_milestones(path: Path = MILESTONES_MD) -> list:
+    """Rows of the milestone table in docs/Site-Milestones.md (# | Milestone | Status |
+    Target date | Done date), read fresh at every build so the page never drifts from it."""
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 5 and cells[0].isdigit():
+            rows.append({"n": int(cells[0]), "name": cells[1], "status": cells[2],
+                         "target": cells[3], "done": cells[4]})
+    if not rows:
+        raise SystemExit(f"No milestone rows found in {path}")
+    return rows
+
+
+def milestone_line(rows: list) -> str:
+    """One line for under the page title (asked for by the portfolio project, 2026-12-24):
+    "All N milestones done · last: <name> (<date>)" when every row is Done, otherwise
+    "Milestone k of N · <name>" for the first row that isn't Done."""
+    total = len(rows)
+    open_rows = [r for r in rows if r["status"] != "Done"]
+    if not open_rows:
+        last = max(rows, key=lambda r: r["n"])
+        when = f" ({last['done']})" if last["done"] not in ("", "\u2014", "-") else ""
+        return f"All {total} milestones done \u00b7 last: {last['name']}{when}"
+    cur = open_rows[0]
+    return f"Milestone {cur['n']} of {total} \u00b7 {cur['name']} ({cur['status'].lower()})"
+
+
+def milestones_table(rows: list) -> str:
+    body = "\n".join(
+        f"<tr><td>{r['n']}</td><td>{htmllib.escape(r['name'])}</td><td>{htmllib.escape(r['status'])}</td>"
+        f"<td>{htmllib.escape(r['done'])}</td></tr>"
+        for r in rows
+    )
+    return ('<table class="ms"><thead><tr><th>#</th><th>Milestone</th><th>Status</th><th>Done</th></tr></thead>'
+            f"<tbody>\n{body}\n</tbody></table>")
 
 
 def make_charts(diag: dict) -> None:
@@ -524,6 +566,7 @@ def main() -> None:
     make_shrinkage_chart(shr)
 
     today = date.today()
+    ms_rows = read_milestones()
     values = {
         "years": f"{int(clean['Year'].min())} to {int(clean['Year'].max())}",
         "n_rows": f"{meta['n_rows']:,}",
@@ -571,6 +614,8 @@ def main() -> None:
         "od_hard_base": f"{odv['base']['mae_hardest_18_of_base']:.2f}",
         "od_hard_conflict": f"{odv['+conflict']['mae_hardest_18_of_base']:.2f}",
         "od_gap_reporting": f"{odv['+reporting']['fairness_gap']:.2f}",
+        "milestone_line": htmllib.escape(milestone_line(ms_rows)),
+        "milestones": milestones_table(ms_rows),
         "github": GITHUB,
         "notebooks": export_notebooks(),
         "presentation": presentation_html(),
