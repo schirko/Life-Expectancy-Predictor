@@ -149,7 +149,7 @@ BACK_BAR = (
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
     'stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>'
     " Portfolio</a>"
-    '<span class="sx-crumb">Life Expectancy Predictor</span>'
+    '<span class="sx-crumb">The 0.96 That Wasn’t</span>'
     '<span class="sx-links"><a href="/scott/life-expectancy/">Overview</a>'
     '<a href="/scott/life-expectancy/#notebooks">Notebooks</a>'
     '<a href="/scott/life-expectancy/docs/FINDINGS.html">Findings</a>'
@@ -162,7 +162,7 @@ DOC_PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {noindex}
 {backbar_css}
-<title>{title} - Life Expectancy Predictor</title>
+<title>{title} - The 0.96 That Wasn’t</title>
 <style>
 :root{{--bg:#f6f5f1;--ink:#1c211e;--muted:#4a524d;--line:#e2e0d8;--accent:#2E6A4C;--code:#ecebe4}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#151a17;--ink:#eceae4;--muted:#b0b8b2;--line:#34403a;--accent:#6fc79a;--code:#222b26}}}}

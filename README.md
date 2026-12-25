@@ -1,5 +1,7 @@
 # Life Expectancy Predictor
 
+*Published as “The 0.96 That Wasn’t: Stress-Testing a Life Expectancy Model”.*
+
 [![tests](https://github.com/schirko/Life-Expectancy-Predictor/actions/workflows/tests.yml/badge.svg)](https://github.com/schirko/Life-Expectancy-Predictor/actions/workflows/tests.yml)
 
 A data-science project that predicts a country's life expectancy from WHO

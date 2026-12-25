@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 ${backbar_css}
-<title>Life Expectancy Predictor</title>
+<title>The ${r2_random} That Wasn’t: Stress-Testing a Life Expectancy Model</title>
 <meta name="description" content="A Random Forest model of life expectancy in ${n_countries} countries, tested honestly on countries it had never seen. Code, notebooks and full analysis.">
 <style>
 /* Fonts served from this site (SIL Open Font License), not Google Fonts: no visitor data
@@ -89,10 +89,11 @@ ${back}
 
 <header>
   <div class="kicker">Data science project · WHO life expectancy, ${years}</div>
-  <h1>Life Expectancy Predictor</h1>
+  <h1>The ${r2_random} That Wasn’t: <span style="white-space:nowrap">Stress-Testing</span> a Life Expectancy Model</h1>
   <p class="lede">A machine-learning model that estimates a country's life expectancy from health and economic
-  indicators, built on ${n_rows} country-year records from ${n_countries} countries. The focus is honesty: how well does it
-  do on a country it has never seen, and where does it fail?</p>
+  indicators, built on ${n_rows} country-year records from ${n_countries} countries. Its first score, R&sup2; ${r2_random},
+  flatters it: on countries it has never seen, the honest score is ${r2_group}. This page is about that gap: how it was
+  found, where the model fails, and what did and didn't help.</p>
   <div class="links">
     <a class="btn primary" href="#findings">Key findings</a>
     <a class="btn" href="#notebooks">Read the analysis</a>
