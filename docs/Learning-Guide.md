@@ -83,6 +83,14 @@ by hand. Change the data or a script, re-run, rebuild, and every number follows.
   - `presentation/README.md`: the deck's files.
   - `notes/`: the owner's own notes, local only.
 
+## Skills and agents
+
+| Name | What it does | Model | How it was tested |
+|---|---|---|---|
+| `skills/publish/SKILL.md` (Claude skill "life-expectancy-publish", added 2026-12-25 with the owner's OK) | The repeated publish run: tests, deck check, the owner's two git blocks, then a live-page check of the title, milestone line, fonts, notebook scripts, presentation files and outside requests | None (Claude follows the steps; no local model) | Written from the checks used on the 2026-12-22 to 2026-12-25 publishes. Its live-page check is the one that confirmed the fonts fix, the new title and the milestone line. |
+
+The skill only reads and checks. A person runs every git command (security checklist S49).
+
 ## Rules for working on this project
 
 One line each, with why. This is the one place they live.
