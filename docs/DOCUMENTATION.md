@@ -32,7 +32,7 @@ The pipeline is config-driven: dataset-specific knowledge (column names, cleanin
 | `analysis/interval_calibration.py` | Sizes the 80% uncertainty band per group (milestone 19) |
 | `analysis/shrinkage_check.py` | Tests whether a recalibration step can undo the pull toward the middle (milestone 20) |
 | `site_build/` | Generates the static project page (`build_site.py`, `site_template.html`) |
-| `tests/` | 46 automated tests (`python -m pytest`; 27 when first added in milestone 22), also run by GitHub Actions on every push |
+| `tests/` | 56 automated tests (`python -m pytest`; 27 when first added in milestone 22), also run by GitHub Actions on every push |
 | `notebooks/` | Eight explanatory notebooks (milestones 23 and 25) plus the original practicum notebook, all exported to the page |
 | `data/external/` | Outside data for milestone 25: the UCDP and EM-DAT downloads and the joined country-year table |
 | `presentation/` | Exports of the story deck (milestone 24), published to the page; see its README |

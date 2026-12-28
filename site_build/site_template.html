@@ -164,7 +164,7 @@ left standing.</p>
   average miss by ${od_conflict} years and epidemics by ${od_epidemic} (both inside noise); the reporting signals made it
   <i>worse</i> by ${od_reporting} years and widened the fairness gap to ${od_gap_reporting}, because per-country constants act as
   country fingerprints. The 18 hardest countries went from ${od_hard_base} to ${od_hard_conflict} years. Why: the WHO death
-  statistics already reflect a crisis, and the 121 heavy-conflict years are too few to learn from.</li>
+  statistics already reflect a crisis, and the ${heavy_conflict_years} heavy-conflict years are too few to learn from.</li>
   <li><b>The uncertainty band is slightly optimistic.</b> An 80% interval covers ${cover_random}% of random-split rows
   but only ${cover_group}% on unseen countries.</li>
   <li><b>Developing countries are missed by more, and it isn't just because they're harder.</b> On unseen countries the
@@ -178,7 +178,7 @@ left standing.</p>
   promises. The widening was tested on countries that played no part in choosing it.</li>
   <li><b>A data leak was found and fixed, and it barely mattered.</b> Outliers had been capped using all rows before the
   train/test split, and life expectancy itself was capped (${leak_rows} low values raised). Capping is now learned from the
-  training rows only. Unseen-country R&sup2; went from ${leak_old_group} to ${leak_new_group}, so the findings hold. Separately, 606
+  training rows only. Unseen-country R&sup2; went from ${leak_old_group} to ${leak_new_group}, so the findings hold. Separately, ${zeros_pct_expenditure}
   health-spending figures recorded as 0 (every country in 2015) were really "not reported"; treating them as missing
   also changed nothing important.</li>
 </ul>
@@ -196,7 +196,7 @@ left standing.</p>
 
 <figure>
   <img src="images/hardest.png" alt="Bar chart of the ten countries with the largest average prediction error, led by Somalia at about 11 years.">
-  <figcaption>Somalia has no data for three inputs, so the model saw an average country. That explains Somalia, not the wider pattern.</figcaption>
+  <figcaption>${hardest_country} has no data for ${hardest_empty_word} inputs, so the model saw an average country. That explains ${hardest_country}, not the wider pattern.</figcaption>
 </figure>
 
 <figure>
@@ -232,7 +232,7 @@ left standing.</p>
   <li><b>Trained</b> a 200-tree Random Forest and scored it two ways: a random split and country-grouped cross-validation.</li>
   <li><b>Diagnosed</b> it: residuals, permutation importance, partial dependence, interval calibration, tuning, a four-model
   showdown, a hardest-countries investigation, a leak check and a developed-vs-developing fairness check.</li>
-  <li><b>Tested.</b> 46 automated tests check the cleaning, the leak-free clipping, that no country is ever on both sides
+  <li><b>Tested.</b> ${n_tests} automated tests check the cleaning, the leak-free clipping, that no country is ever on both sides
   of the honest test, and that this page quotes the same numbers as the saved results. They run on every change.</li>
   <li><b>Published</b> this page from the saved results with one script, so every number and chart matches the
   latest training run.</li>

@@ -77,12 +77,27 @@ def out_of_fold(config, df, cols, folds):
     return pred, fold_r2
 
 
+def check_outside_coverage(df, columns):
+    """Stop, naming the rows, if any WHO country-year has no outside data.
+
+    CR-2026-12-25-4: this was an assert with one generic sentence, which gave no hint which rows
+    were affected and vanished entirely under python -O.
+    """
+    missing = df[df[columns].isna().any(axis=1)]
+    if len(missing):
+        first = ", ".join(f"{c} {y}" for c, y in missing[["Country", "Year"]].head(10).itertuples(index=False))
+        raise SystemExit(
+            f"{len(missing)} WHO country-years have no outside data (first: {first}). "
+            "Check country names in analysis/external_data.py and re-run it."
+        )
+
+
 def main():
     config = load_config(os.path.join(ROOT, "config", "who_life_expectancy.yaml"), base_dir=ROOT)
     df = get_unclipped_df(config).dropna(subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
     outside = pd.read_csv(OUTSIDE)
     df = df.merge(outside, how="left", on=["Country", "Year"])
-    assert df[EXTRA["+all"]].notna().all().all(), "every WHO country-year must have outside data"
+    check_outside_coverage(df, EXTRA["+all"])
     df["Status_corrected"] = np.where(df["Country"].isin(MISLABELLED_AS_DEVELOPING), "Developed", df["Status"])
 
     y, groups = df[config.target_column].values, df["Country"].values

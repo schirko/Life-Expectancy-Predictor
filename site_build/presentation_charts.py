@@ -88,8 +88,9 @@ def hidden_zeros():
     style(ax)
     ax.bar(zeros.index, zeros.values, color=RUST, width=0.7)
     ax.set_title("Countries reporting exactly zero health spending, by year", fontsize=20, pad=14)
-    ax.set_ylabel("Countries (of 183)", fontsize=15)
-    ax.annotate("2015: 181 of 183", xy=(2015, zeros.loc[2015]), xytext=(2009.5, 150), fontsize=17, color=INK,
+    n_countries = raw["Country"].nunique()
+    ax.set_ylabel(f"Countries (of {n_countries})", fontsize=15)
+    ax.annotate(f"2015: {int(zeros.loc[2015])} of {n_countries}", xy=(2015, zeros.loc[2015]), xytext=(2009.5, 150), fontsize=17, color=INK,
                 arrowprops=dict(arrowstyle="->", color=INK))
     ax.set_xticks(range(2000, 2016, 3))
     fig.tight_layout()

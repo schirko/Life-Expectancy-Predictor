@@ -63,11 +63,20 @@ def load_config(path: str, base_dir: str | None = None) -> DatasetConfig:
     if not os.path.exists(path):
         raise ConfigError(f"Config file not found: {path}")
 
-    with open(path) as f:
-        raw = yaml.safe_load(f)
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = yaml.safe_load(f)
+    except yaml.YAMLError as err:
+        # CR-2026-12-25-3: a syntax error gets the same plain ConfigError as the other checks.
+        raise ConfigError(f"Config file {path} is not valid YAML: {err}") from err
 
     if not raw:
         raise ConfigError(f"Config file {path} is empty or invalid YAML.")
+    if not isinstance(raw, dict):
+        raise ConfigError(
+            f"Config file {path} must hold named settings (dataset:, predictors:, ...), "
+            f"not a {type(raw).__name__}."
+        )
 
     try:
         dataset = raw["dataset"]

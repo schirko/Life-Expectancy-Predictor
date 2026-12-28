@@ -39,6 +39,8 @@ import nbformat  # noqa: E402
 import pandas as pd  # noqa: E402
 from nbconvert import HTMLExporter  # noqa: E402
 
+from site_build.page_facts import page_facts  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 GITHUB = "https://github.com/schirko/Life-Expectancy-Predictor"
 NOINDEX = '<meta name="robots" content="noindex, nofollow">'
@@ -63,11 +65,28 @@ SITE_DIR = Path(os.getenv("SITE_DIR", "").strip() or ROOT / "site")
 # The portfolio project owns scott/index.html and scott/styles.css; never write
 # them. Card changes go to the portfolio project as text. Stop if SITE_DIR
 # points at the portfolio root instead of this project's folder.
-if SITE_DIR.name.lower() == "scott" or (SITE_DIR / "styles.css").exists():
-    raise SystemExit(
-        f"SITE_DIR={SITE_DIR} looks like the portfolio root. This build may only write "
-        "inside scott/life-expectancy/; check SITE_DIR in .env."
-    )
+# CR-2026-12-25-1: also refuse any other folder (another project's page, a typo), so the
+# only allowed outputs are a folder named "life-expectancy" or the project's own site/.
+OWN_FOLDER_NAME = "life-expectancy"
+
+
+def check_site_dir(site_dir: Path) -> None:
+    """Stop unless site_dir is this project's own output folder."""
+    site_dir = Path(site_dir)
+    if site_dir.name.lower() == "scott" or (site_dir / "styles.css").exists():
+        raise SystemExit(
+            f"SITE_DIR={site_dir} looks like the portfolio root. This build may only write "
+            "inside scott/life-expectancy/; check SITE_DIR in .env."
+        )
+    if site_dir.name.lower() != OWN_FOLDER_NAME and site_dir.resolve() != (ROOT / "site").resolve():
+        raise SystemExit(
+            f"SITE_DIR={site_dir} is not this project's folder. This build writes only to a folder named "
+            f"'{OWN_FOLDER_NAME}' (the portfolio's scott/life-expectancy/) or to site/ inside the project; "
+            "check SITE_DIR in .env."
+        )
+
+
+check_site_dir(SITE_DIR)
 
 
 # The eight explanatory notebooks (milestones 23 and 25), in reading order, then the original
@@ -247,7 +266,7 @@ def milestones_table(rows: list) -> str:
             f"<tbody>\n{body}\n</tbody></table>")
 
 
-def make_charts(diag: dict) -> None:
+def make_charts(diag: dict, facts: dict) -> None:
     (SITE_DIR / "images").mkdir(parents=True, exist_ok=True)
     fonts = SITE_DIR / "fonts"
     fonts.mkdir(parents=True, exist_ok=True)
@@ -277,7 +296,7 @@ def make_charts(diag: dict) -> None:
     ax.plot([lo, hi], [lo, hi], "--", color=MUTED, lw=1.2)
     ax.set_xlabel("Actual life expectancy (years)")
     ax.set_ylabel("Predicted (years)")
-    ax.set_title("Predicted vs actual, 586 held-out rows", loc="left", fontweight="bold")
+    ax.set_title(f"Predicted vs actual, {facts['n_holdout_rows']:,} held-out rows", loc="left", fontweight="bold")
     _style(ax)
     _save(fig, "actual_vs_predicted.png")
 
@@ -561,13 +580,19 @@ def main() -> None:
     conc = g["hard_cases"]["concentration"]
 
     SITE_DIR.mkdir(parents=True, exist_ok=True)
-    make_charts(diag)
+    facts = page_facts()
+    make_charts(diag, facts)
     make_fairness_chart(fair)
     make_shrinkage_chart(shr)
 
     today = date.today()
     ms_rows = read_milestones()
     values = {
+        "n_tests": facts["n_tests"],
+        "zeros_pct_expenditure": f"{facts['zeros_pct_expenditure']:,}",
+        "heavy_conflict_years": facts["heavy_conflict_years"],
+        "hardest_country": htmllib.escape(facts["hardest_country"]),
+        "hardest_empty_word": facts["hardest_empty_word"],
         "years": f"{int(clean['Year'].min())} to {int(clean['Year'].max())}",
         "n_rows": f"{meta['n_rows']:,}",
         "n_countries": str(g["n_groups"]),

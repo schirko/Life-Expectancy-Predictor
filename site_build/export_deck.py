@@ -47,11 +47,6 @@ def build_pages(work: Path):
     OUTDIR = work
     idx = json.loads((SRC / "deck.json").read_text(encoding="utf-8"))
     blob = json.loads((SRC / "BLOB_MAP.json").read_text(encoding="utf-8"))
-    idx = json.loads((SRC / "deck.json").read_text(encoding="utf-8"))
-    blob = json.loads((SRC / "BLOB_MAP.json").read_text(encoding="utf-8"))
-
-    def datauri(p, mime):
-        return f"data:{mime};base64," + base64.b64encode(Path(p).read_bytes()).decode()
 
     fontcss = f"""
     @font-face {{ font-family: 'Libre Baskerville'; font-weight: 400; src: url({datauri(FONTS/'libre-baskerville-latin-400-normal.woff2','font/woff2')}) format('woff2'); }}

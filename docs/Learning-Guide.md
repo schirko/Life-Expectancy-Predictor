@@ -27,7 +27,7 @@ choices are in the Decisions table of
 4. **A page and a story.** A static project page at <https://schirko.com/scott/life-expectancy/>,
    with eight explanatory notebooks and a 17-slide presentation. All of it is generated from the
    saved results by `site_build/`.
-5. **Proof it still works.** 46 automated tests, run on every push by GitHub Actions. A
+5. **Proof it still works.** 56 automated tests (2026-12-27), run on every push by GitHub Actions. A
    disaster-recovery guide that a test keeps current.
 
 ## How the pieces fit
