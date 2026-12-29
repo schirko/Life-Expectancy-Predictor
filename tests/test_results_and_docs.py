@@ -96,3 +96,17 @@ def test_outside_data_check_is_a_null_result_as_documented(root):
     assert abs(boot["+epidemic"]["mean_change_years"]) < 0.01
     assert boot["+reporting"]["mean_change_years"] > 0 and boot["+reporting"]["ci95"][0] > 0
     assert set(od["variants"]) == {"base", "+conflict", "+epidemic", "+reporting", "+all"}
+
+
+def test_results_record_the_seed_that_made_them(root):
+    """Coding baseline item 8: metadata.json records the seed, tree count and test share from the
+    config, so anyone can tell which settings produced the saved results."""
+    import json
+    from pathlib import Path
+
+    from config_loader import load_config
+
+    meta = json.loads(Path(root, "model", "metadata.json").read_text(encoding="utf-8"))
+    params = load_config(str(Path(root, "config", "who_life_expectancy.yaml")), base_dir=str(root)).model_params
+    for key in ("random_state", "n_estimators", "test_size"):
+        assert meta[key] == params[key], key

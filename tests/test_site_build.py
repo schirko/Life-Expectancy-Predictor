@@ -210,7 +210,8 @@ def test_page_and_deck_numbers_match_the_results(root):
     def slide(name):
         return Path(slides, name).read_text(encoding="utf-8")
 
-    assert f"{facts['n_tests']} automated tests" in slide("how.html")
+    # The deck rounds the test count so adding a test doesn't mean re-exporting the deck.
+    assert "More than 50 automated tests" in slide("how.html") and facts["n_tests"] > 50
     assert f'<p class="num">{facts["zeros_pct_expenditure"]}</p>' in slide("data.html")
     assert f"{facts['zeros_2015']} of {facts['n_countries']}" in slide("hidden.html")
     assert f"{facts['n_countries']} countries" in slide("question.html")

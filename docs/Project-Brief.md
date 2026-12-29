@@ -28,7 +28,7 @@ graduate data-science coursework. It became a portfolio piece that shows honest 
 | Goal | Measure | Status (2026-12-22) |
 |---|---|---|
 | A reviewer can follow the reasoning without running code | Eight explanatory notebooks, each step laid out as "what we are looking for / how to read it / what it means / what's next" | Done (milestone 23) |
-| Every published number is reproducible | Automated tests compare saved results with the documents; a clean clone passes | 56 tests (2026-12-27); a clean clone passes 45 and skips 1 (local-only data) |
+| Every published number is reproducible | Automated tests compare saved results with the documents; a clean clone passes | 57 tests (2026-12-28); a clean clone passes 45 and skips 1 (local-only data) |
 | The story can be told in an interview | A 17-slide deck with speaker notes, downloadable as PDF, PowerPoint and HTML | Done (milestone 24) |
 | The whole thing can be rebuilt | [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md), kept current by a test | Done (milestone 26) |
 

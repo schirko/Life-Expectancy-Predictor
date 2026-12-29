@@ -1,0 +1,32 @@
+# Coding baseline (IntelliDec Desk, Coding-Baseline.md): checks that run by themselves on every commit and push.
+# Install once per project (after installing gitleaks on the PC):
+#   venv\Scripts\python.exe -m pre_commit install
+# This project's environment is venv\ (not .venv), so the three local hooks call venv/Scripts/python.exe.
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8                    # pinned; the same Ruff as requirements-dev.txt
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: no secrets in the commit (gitleaks)
+        entry: gitleaks git --pre-commit --staged --redact --no-banner
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: notebooks-ran
+        name: notebooks were run top to bottom without errors
+        entry: venv/Scripts/python.exe baseline/check_notebooks_ran.py
+        language: system
+        files: \.ipynb$
+      - id: tests
+        name: tests pass (none yet counts as a pass)
+        entry: venv/Scripts/python.exe baseline/run_tests.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

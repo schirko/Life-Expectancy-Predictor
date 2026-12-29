@@ -27,7 +27,7 @@ choices are in the Decisions table of
 4. **A page and a story.** A static project page at <https://schirko.com/scott/life-expectancy/>,
    with eight explanatory notebooks and a 17-slide presentation. All of it is generated from the
    saved results by `site_build/`.
-5. **Proof it still works.** 56 automated tests (2026-12-27), run on every push by GitHub Actions. A
+5. **Proof it still works.** 57 automated tests (2026-12-28), run on every push by GitHub Actions. A
    disaster-recovery guide that a test keeps current.
 
 ## How the pieces fit
@@ -125,3 +125,4 @@ One line each, with why. This is the one place they live.
     project's quality bar.
 15. **Any TODO found goes on Enhancements-and-Bugs.md.** *Why:* it's the one task list.
 16. **Keep the Site-Milestones.md table in its exact five-column format, and keep "Streamlit" out of milestone names.** *Why:* the page build reads the table into the line under the title and the Milestones section, and a test keeps the retired app's name off the page.
+17. **Leave the pre-commit hooks on; use `git commit --no-verify` only in an emergency, and say so in the change log.** *Why:* they are the coding baseline's automatic Ruff, secret and notebook checks, and the code review notes any commit that skipped them.

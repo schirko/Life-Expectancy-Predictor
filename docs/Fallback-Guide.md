@@ -24,7 +24,14 @@ venv\Scripts\Activate.ps1
 pip install -r requirements-lock.txt
 python -m playwright install chromium
 Copy-Item .env.example .env
+pip install -r requirements-dev.txt
+python -m pre_commit install
 ```
+
+- **Coding-baseline hooks.** Install gitleaks once per PC (`winget install Gitleaks.Gitleaks`, then check
+  `gitleaks version` in a new terminal). `pre_commit install` then makes git run Ruff, gitleaks and the
+  notebook check on every commit and the tests on every push. The hooks call `venv\Scripts\python.exe`, so
+  the environment must be named `venv`.
 
 - `requirements-lock.txt` pins every package. If a version won't install on a newer Python, use the
   loose lists instead: `pip install -r requirements.txt -r requirements-dev.txt -r site_build/requirements-site.txt ipykernel`.

@@ -1,8 +1,8 @@
 # Technical Design: Life Expectancy Predictor
 
-- **Last updated:** 2026-12-25
-- **Matches code at:** `4bb269c` (master), which adds BR-16 to the reviewed commit `2617fa0`.
-- **Template version:** 3
+- **Last updated:** 2026-12-28
+- **Matches code at:** the coding-baseline commit after `c12707b` (master, 2026-12-28); code-review fixes at `d99286b`.
+- **Template version:** 4
 
 This is the one place that explains how the code is built. It was checked against the code at the
 commit above, not written from memory. The business view is in [Project-Brief.md](Project-Brief.md).
@@ -160,6 +160,7 @@ Guide has the plain-language lesson where there is one.
   - The saved forest is about 40 MB (39.6 million bytes).
   - The data covers 183 countries over 2000–2015. The model is not meant for years outside that
     range or for sub-national data.
+- **Coding baseline** (standard 3.20, adopted 2026-12-28): hooks in `.pre-commit-config.yaml` (Ruff, gitleaks, notebook check per commit; tests per push), Ruff rules in `pyproject.toml`, pinned tools in `requirements-dev.txt`. Every business rule has a test except BR-4, BR-10 and BR-11 (E14–E16). Settings live in `config/who_life_expectancy.yaml` and `.env`. Seeds come from the config (`random_state: 42`) and are saved in `metadata.json`; two bootstrap seeds are named constants in `analysis/fairness_check.py` and `analysis/outside_data_check.py`. Page numbers come from saved results (`site_build/page_facts.py`). Items that don't apply as written: Ruff skips the notebooks (their published outputs must match their code; see the Decisions table, 2026-12-28), and the hooks call `venv\` rather than `.venv\`. No notebook is excluded from the monthly re-run (notebook 08 needs the local EM-DAT file, which the owner's PC has). 17 findings in old code remain (E27).
 - **Security:** see [Security.md](Security.md) (checklist version 3).
 - **Local models used:** none. The model is a scikit-learn Random Forest trained here. Claude was
   used as a development tool only.

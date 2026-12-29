@@ -1,7 +1,15 @@
 # For running the tests and building the project page (not needed to train the model).
 -r site_build/requirements-site.txt
-pytest>=8.0
+
+# Coding baseline tools (IntelliDec Coding-Baseline.md), pinned at adoption on 2026-12-28.
+ruff==0.17.8
+pre-commit==4.7.0
+pip-audit==2.10.1
+pytest==9.2.0
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0
 
 # Presentation exports without the Slides Export menu (site_build/export_deck.py)
-playwright>=1.40
-python-pptx>=1.0
+playwright==1.63.0
+python-pptx==1.0.2

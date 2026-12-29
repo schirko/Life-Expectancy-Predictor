@@ -39,6 +39,11 @@ python -m analysis.outside_data_check
 
 ## 3. Run the tests
 
+The pre-commit hooks also run them on every `git push`, and Ruff, gitleaks and the notebook check on every
+`git commit` (set up once, in the Fallback Guide). If a commit stops, read the message: Ruff may have fixed
+and re-formatted a file (stage it again and commit), gitleaks found something that looks like a secret
+(remove it), or a notebook wasn't run top to bottom (Run All in PyCharm and save).
+
 ```powershell
 python -m pytest -q
 ```
@@ -103,7 +108,8 @@ Each item done is logged in the change log of
 
 | How often | Job | How |
 |---|---|---|
-| Monthly | Dependency and security check | `pip install pip-audit` once, then `pip-audit -r requirements-lock.txt`. Fix or record each finding (E4). `pip list --outdated` shows what can be raised. Raise versions on purpose, run the tests, and refresh `requirements-lock.txt` with `pip freeze`. |
+| Monthly | Coding-baseline routine | `python -m pip_audit -r requirements-lock.txt`, then `python baseline\rerun_notebooks.py` (re-runs every notebook into a temporary folder; the committed notebooks don't change). Each problem becomes a task; log the run in the Development Guide's change log. |
+| Monthly | Dependency updates | Fix or record each finding (E4). `pip list --outdated` shows what can be raised. Raise versions on purpose, run the tests, and refresh `requirements-lock.txt` with `pip freeze`. |
 | Monthly | Backups | Check that the owner's local backup holds the project folder, including the local-only EM-DAT file and `notes/`. |
 | Quarterly | Restore test | Fresh clone into a temporary folder, new venv, `pip install -r requirements-lock.txt`, `python -m pytest`. Log it in DISASTER_RECOVERY.md "Restore tests". |
 | Quarterly | Link check | Open the live page; click the notebooks, documents, the GitHub link and each presentation download. |

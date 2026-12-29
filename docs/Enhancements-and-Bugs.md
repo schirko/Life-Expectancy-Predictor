@@ -27,6 +27,7 @@ starts with "Desk:".
 | E16 | Enhancement | Technical design BR-11: add a test that the six mislabelled countries are counted as Developed in the fairness and band checks. | Low |
 | E17 | Enhancement | Save the whole pipeline (clipping + forest) as the model file, or a second file next to it, so a loaded model can't be given unclipped inputs by mistake. Update DISASTER_RECOVERY.md expected files. | Low |
 | E26 | Enhancement | Docs standard 12, section 3.14: each notebook's first cell prints the computer name, Python version and date it ran. Needs the notebooks re-run on the owner's PC in PyCharm. | Low |
+| E27 | Enhancement | Coding baseline: 17 Ruff findings in old code at adoption (2026-12-28); the 4 in `train_model.py` were fixed the same day because the commit hook checks every staged file whole. 13 left: 6 `zip()` without `strict=`, 2 loop variables used in a nested function (`data_prep.py`), 2 hand-built lists, 1 unused variable, 1 broad `except` in the deck-title check, 1 `dict()` call. Fix each when its file is next touched; `python -m ruff check .` lists them. | Low |
 
 ## Closed
 

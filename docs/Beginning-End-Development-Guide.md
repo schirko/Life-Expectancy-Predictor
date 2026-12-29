@@ -43,21 +43,23 @@ model has never seen.
 | Page build | matplotlib (charts), nbconvert (notebooks), mistune (documents), PyMuPDF (slide images) | `site_build/requirements-site.txt` |
 | Presentation | Playwright (Chromium) and python-pptx, for `site_build/export_deck.py` | `requirements-dev.txt` |
 | Tests | pytest; GitHub Actions runs them on every push | `.github/workflows/tests.yml` |
+| Coding baseline | pre-commit runs Ruff, gitleaks and the notebook check on every commit and the tests on every push (IntelliDec Coding-Baseline.md, standard 3.20) | `.pre-commit-config.yaml`, `pyproject.toml`, `baseline/`, `requirements-dev.txt` (ruff 0.17.8, pre-commit 4.7.0, pip-audit 2.10.1; gitleaks 8.30.1 installed on the owner's PC) |
 | Fonts | Inter and Space Grotesk on the page; Libre Baskerville and Public Sans in the deck. All are self-hosted, under the SIL Open Font License. | [credits.csv](credits.csv) |
 | Hosting | Static files served by the schirko.com portfolio site (Coolify on the company VPS, deployed from the Schirko repository) | Owned by that project |
 | Outside data | WHO "Life Expectancy" (Kaggle); UCDP Battle-Related Deaths v26.1 (CC BY 4.0); EM-DAT epidemics (local only) | Downloaded by hand once; no API, no keys |
 | Outside services and keys | None at run time. No API keys exist. | — |
 | Local AI models | None. Claude was used as a development tool only. | — |
 
-## Data sources
+### Data sources
 
-Added 2026-12-25 (Docs standard 12, section 3.3). Checksums are in [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) section 3.
+Standard 3.3 (Docs standard 12, moved into this section and given the standard's columns on 2026-12-28).
+Checksums are in [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) section 3.
 
-| Source | What it gives | Terms | Download date |
-|---|---|---|---|
-| WHO "Life Expectancy" dataset, via Kaggle (`data/Life_Expectancy_WHO_Data.csv`) | 2,928 country-years, 2000–2015, life expectancy and 18 indicators | Public Kaggle dataset; WHO figures | Not recorded (before milestone 4) |
-| UCDP Battle-Related Deaths v26.1 (`data/external/BattleDeaths_v26_1_conf.csv`) | Conflict deaths by country-year | CC BY 4.0, credited on the page and in FINDINGS | 2026-11-24 (milestone 25) |
-| EM-DAT, CRED / UCLouvain (`data/external/emdat_epidemics_2000_2015.xlsx`) | Epidemic events, 2000–2015 | Free account; redistribution not allowed, so kept local and git-ignored | 2026-11-24 (milestone 25) |
+| Dataset | Source (link) | Terms or licence | Downloaded | Used for |
+|---|---|---|---|---|
+| WHO "Life Expectancy" (`data/Life_Expectancy_WHO_Data.csv`), 2,928 country-years, 2000–2015 | [Kaggle: Life Expectancy (WHO)](https://www.kaggle.com/datasets/kumarajarshi/life-expectancy-who) | Public Kaggle dataset of WHO and UN figures | Not recorded (before milestone 4) | All training, testing and results |
+| UCDP Battle-Related Deaths v26.1 (`data/external/BattleDeaths_v26_1_conf.csv`) | [UCDP downloads](https://ucdp.uu.se/downloads/) | CC BY 4.0, credited on the page and in FINDINGS | 2026-11-24 (milestone 25) | Outside-data test (milestone 25) and the heavy-conflict count on the page |
+| EM-DAT epidemics (`data/external/emdat_epidemics_2000_2015.xlsx`), CRED / UCLouvain | [EM-DAT](https://www.emdat.be/) | Free account; redistribution not allowed, so kept local and git-ignored | 2026-11-24 (milestone 25) | Outside-data test (milestone 25) only |
 
 ## Decisions
 
@@ -80,6 +82,8 @@ written down at the time.
 | 2026-12-23 | Keep the owner's name on the project page and deck | Replace it with "IntelliDec LLC" | Instructions v15 name schirko.com/scott as the employer portfolio, where the owner may be named | The page moves off the employer portfolio |
 | 2026-12-22 | Self-host the fonts and strip the notebook export's scripts | Keep Google Fonts and the CDN scripts; add integrity hashes | Nothing loads from another site, visitors' addresses aren't sent to Google, and the pages work under a strict security policy. The notebooks have no equations, diagrams or widgets, so the scripts did nothing. | A notebook needs equations: render them to images instead |
 | — | Save every result as JSON in `model/` and build the page, notebooks and deck from those files | Type numbers into the page and documents | Tests can check that every published number matches the results (BR-12); a retrain updates everything | A number is typed by hand (E24 finds the last ones) |
+| 2026-12-28 | Notebooks left out of Ruff (lint and format) | Format them with the code | Their saved outputs are published as they ran; reformatting would make the shown code differ from the code that produced the outputs. The commit-time notebook check and the monthly re-run cover them instead | A notebook is rewritten anyway |
+| 2026-12-28 | The deck rounds the test count ("More than 50") while the page, README and documentation give the exact count | Pin the exact count on the slide too | The page fills its count automatically; the deck is hand-built, so an exact count forced a re-export for every new test | The deck becomes generated from results |
 | 2026-12-24 | Read the milestone line and Milestones section from `Site-Milestones.md` at every build | Type them into the page | The file the Desk reads is the one source; the page can't drift from it (BR-16) | — |
 | 2026-12-22 | Keep `DOCUMENTATION.md` as the main record and add this guide beside it | Rename it to this file's name | The standard's rule 4 says don't rename; the published page and links use the old name | — |
 
@@ -154,6 +158,7 @@ checked.
 
 | Date | What changed | How it was checked |
 |---|---|---|
+| 2026-12-28 | Coding baseline adopted (instructions v17, Docs standard 14), in two commits: `c12707b`, the Ruff rules in `pyproject.toml` and a one-time Ruff fix and format of 24 files with no behaviour change; then the pre-commit hooks (`.pre-commit-config.yaml`, calling `venv/` not `.venv/`), the three `baseline/` scripts, pinned tools in `requirements-dev.txt`, and the seed, tree count and test share saved in `metadata.json` (with a test). 17 Ruff findings left in old code (E27). The deck now says "More than 50 automated tests" so adding a test no longer forces a re-export. Docs: Technical-Design template 4, the Data sources table moved into Tech stack with the standard's columns, README links the Development Guide, Training Guide monthly routine, Fallback Guide hook setup, Security before-push check. | Full suite 56 passed, 1 skipped (Claude's workspace); `ruff check` on new and changed code clean; `ruff format --check` clean; all nine notebooks pass `check_notebooks_ran.py`; the owner's first hook run is logged when it happens |
 | 2026-12-27 | `docs/claude-project-files/_index.md` added for the Desk's request to keep local copies of the Claude project's .md files; the Claude project has none today, so the index records that. | Projects tool `project_info`: 0 documents, 0 uploads |
 | 2026-12-27 | Code review fixes, E18–E24 (CR-2026-12-25-1 to -7): the page build refuses any folder but its own; duplicate lines removed from `export_deck.py`; broken config files give a ConfigError; the outside-data check names missing rows; the clipping test proves its name; the outside-resource test catches `//`, CSS `url()`/`@import` and look-alike hosts on every page; the Somalia caption corrected to four and every hand-typed page number filled from the new `site_build/page_facts.py`, with the deck, README and documentation counts pinned by tests. Deck slide "how" updated to 56 tests (deck source, Claude Slides artifact, exports re-made). | Full suite 55 passed, 1 skipped (Claude's workspace; the skip is the local-only EM-DAT table); a new test for each fix; build checked: page shows "four inputs" and 56 tests, and a `meat-prices` SITE_DIR is refused; PDF re-checked for 56 tests |
 | 2026-12-25 | Publish skill added at `skills/publish/SKILL.md` (owner's OK, instructions v16), documented in the Learning Guide's "Skills and agents" section | Steps match the checks run on this week's publishes |

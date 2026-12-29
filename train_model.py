@@ -188,7 +188,6 @@ def compute_hard_country_analysis(config, df, y, oof, groups, top_n=15):
     hardest entities their signed bias and how many predictors had NO data
     (so were filled with the global median) before imputation.
     """
-    target = config.target_column
     preds = config.predictor_columns
     work = df[[config.group_column] + preds].copy()
     work["actual"] = y
@@ -447,7 +446,7 @@ def main():
 
     importances = dict(
         sorted(
-            zip(config.predictor_columns, model.feature_importances_.tolist()),
+            zip(config.predictor_columns, model.feature_importances_.tolist(), strict=True),
             key=lambda kv: kv[1],
             reverse=True,
         )
@@ -475,6 +474,10 @@ def main():
         "test_r2": r2,
         "test_mae": mae,
         "test_rmse": rmse,
+        # Coding baseline item 8: the seed and settings that produced these results, saved with them.
+        "random_state": random_state,
+        "n_estimators": n_estimators,
+        "test_size": test_size,
         # Headline CV = group folds (whole countries held out). The random-fold
         # figures are kept alongside for comparison.
         "cv_method": f"GroupKFold(5) by {config.group_column}",
@@ -488,7 +491,7 @@ def main():
         "clipping": "learned from training rows only (FoldWinsorizer); target not clipped",
         "clip_limits_train": {
             col: [float(lo) if np.isfinite(lo) else None, float(hi) if np.isfinite(hi) else None]
-            for col, lo, hi in zip(config.predictor_columns, clipper.lower_, clipper.upper_)
+            for col, lo, hi in zip(config.predictor_columns, clipper.lower_, clipper.upper_, strict=True)
             if np.isfinite(lo) or np.isfinite(hi)
         },
     }
@@ -515,7 +518,9 @@ def main():
                 "importance_mean": float(mean),
                 "importance_std": float(std),
             }
-            for col, mean, std in zip(config.predictor_columns, perm.importances_mean, perm.importances_std)
+            for col, mean, std in zip(
+                config.predictor_columns, perm.importances_mean, perm.importances_std, strict=True
+            )
         ],
         key=lambda d: d["importance_mean"],
         reverse=True,

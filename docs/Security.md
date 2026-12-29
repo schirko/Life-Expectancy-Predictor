@@ -101,6 +101,8 @@ The project has **no secrets**.
 
 ## Checklist before each push
 
+- [ ] The pre-commit hooks are installed (`python -m pre_commit install`): gitleaks scans every commit and
+  the tests run on every push (coding baseline, 2026-12-28). The checks below are still worth a glance.
 - [ ] No `.env` or secret file staged:
   `git diff --cached --name-only | Select-String -Pattern "\.env$|secret|key|credentials"` prints nothing.
   (`.env.example` is the one allowed file. It holds no values that matter.)
