@@ -24,16 +24,16 @@ it. This does NOT overwrite the saved model (model/rf_model.joblib) -- it
 only reports what tuning found. Re-run train_model.py with updated
 `model.n_estimators` etc. in the config if you want to adopt the results.
 """
+
 import json
 import os
 import sys
 import time
 
 import pandas as pd
+from scipy.stats import spearmanr
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import r2_score
-import numpy as np
-from scipy.stats import spearmanr
 from sklearn.model_selection import GridSearchCV, GroupKFold, GroupShuffleSplit
 from sklearn.pipeline import Pipeline
 
@@ -111,11 +111,14 @@ def main():
     print(f"{n_combos} combinations x 5 country-held-out folds = {n_combos * 5} fits. This may take a while...")
 
     t0 = time.time()
+
     def rf_pipeline(**rf_params):
-        return Pipeline([
-            ("clip", fold_winsorizer(config)),
-            ("rf", RandomForestRegressor(random_state=random_state, **rf_params)),
-        ])
+        return Pipeline(
+            [
+                ("clip", fold_winsorizer(config)),
+                ("rf", RandomForestRegressor(random_state=random_state, **rf_params)),
+            ]
+        )
 
     grid_search = GridSearchCV(
         rf_pipeline(),
@@ -152,7 +155,11 @@ def main():
         grid_search.cv_results_["std_test_score"],
     ):
         all_results.append(
-            {"params": {k.removeprefix("rf__"): v for k, v in params.items()}, "cv_r2_mean": float(mean_score), "cv_r2_std": float(std_score)}
+            {
+                "params": {k.removeprefix("rf__"): v for k, v in params.items()},
+                "cv_r2_mean": float(mean_score),
+                "cv_r2_std": float(std_score),
+            }
         )
     all_results.sort(key=lambda r: r["cv_r2_mean"], reverse=True)
 
@@ -160,8 +167,11 @@ def main():
     rank_comparison = None
     if random_baseline:
         rand = {json.dumps(r["params"], sort_keys=True): r["cv_r2_mean"] for r in random_baseline["all_results"]}
-        pairs = [(rand[json.dumps(r["params"], sort_keys=True)], r["cv_r2_mean"])
-                 for r in all_results if json.dumps(r["params"], sort_keys=True) in rand]
+        pairs = [
+            (rand[json.dumps(r["params"], sort_keys=True)], r["cv_r2_mean"])
+            for r in all_results
+            if json.dumps(r["params"], sort_keys=True) in rand
+        ]
         if len(pairs) > 2:
             rho = spearmanr([p[0] for p in pairs], [p[1] for p in pairs])[0]
             rank_comparison = {

@@ -18,6 +18,7 @@ splits as train_model.py (80/20 random split, and 5 country-held-out folds):
 Run from the project folder:   python -m analysis.leak_check
 Saves model/leak_check.json.
 """
+
 import json
 import os
 
@@ -86,8 +87,10 @@ def main():
     results["target_min_true"] = round(float(y_true.min()), 1)
     with open(OUT_PATH, "w") as f:
         json.dump(results, f, indent=2)
-    print(f"Old clipping changed {n_target_changed} target values "
-          f"(true minimum {y_true.min():.1f} raised to {y_clipped.min():.1f}).")
+    print(
+        f"Old clipping changed {n_target_changed} target values "
+        f"(true minimum {y_true.min():.1f} raised to {y_clipped.min():.1f})."
+    )
     print(f"Saved {OUT_PATH}")
 
 

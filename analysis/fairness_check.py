@@ -24,6 +24,7 @@ Status is NOT a model input; it is only used here to group the results.
 Run from the project folder:   python -m analysis.fairness_check
 Saves model/fairness_check.json.
 """
+
 import json
 import os
 
@@ -88,8 +89,9 @@ def analyse(work, status_col, gaps_by_country):
     # How much of each group's input data was missing in the source and had to be filled in?
     status_by_country = work.groupby("Country")[status_col].first()
     for g in groups:
-        groups[g]["inputs_filled_in_pct"] = round(float(
-            gaps_by_country[status_by_country[status_by_country == g].index].mean()), 1)
+        groups[g]["inputs_filled_in_pct"] = round(
+            float(gaps_by_country[status_by_country[status_by_country == g].index].mean()), 1
+        )
 
     # Like with like: compare the groups inside the same life-expectancy band.
     work = work.assign(band=pd.cut(work["actual"], BANDS, right=False))
@@ -97,8 +99,11 @@ def analyse(work, status_col, gaps_by_country):
     for band, sub in work.groupby("band", observed=True):
         row = {"band": f"{band.left:.0f}-{band.right:.0f}"}
         for g, s in sub.groupby(status_col):
-            row[g] = {"n_countries": int(s["Country"].nunique()), "n_rows": int(len(s)),
-                      "mae": round(float((s["actual"] - s["pred"]).abs().mean()), 3)}
+            row[g] = {
+                "n_countries": int(s["Country"].nunique()),
+                "n_rows": int(len(s)),
+                "mae": round(float((s["actual"] - s["pred"]).abs().mean()), 3),
+            }
         by_band.append(row)
 
     # Developing-country error re-weighted to the developed life-expectancy mix:
@@ -113,8 +118,11 @@ def analyse(work, status_col, gaps_by_country):
 
     # Bootstrap over countries: is the developing-minus-developed gap real?
     rng = np.random.default_rng(42)
-    ae_by_country = work.assign(ae=(work["actual"] - work["pred"]).abs()).groupby("Country").agg(
-        ae=("ae", "sum"), n=("ae", "size"), status=(status_col, "first"))
+    ae_by_country = (
+        work.assign(ae=(work["actual"] - work["pred"]).abs())
+        .groupby("Country")
+        .agg(ae=("ae", "sum"), n=("ae", "size"), status=(status_col, "first"))
+    )
     dev_c = ae_by_country[ae_by_country["status"] == "Developed"]
     dvg_c = ae_by_country[ae_by_country["status"] == "Developing"]
     gaps = []
@@ -136,13 +144,20 @@ def analyse(work, status_col, gaps_by_country):
 
 def main():
     config = load_config(CONFIG_PATH, base_dir=BASE_DIR)
-    df = get_unclipped_df(config).dropna(
-        subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+    df = (
+        get_unclipped_df(config).dropna(subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+    )
     pred, lo, hi = out_of_fold(config, df)
-    work = pd.DataFrame({
-        "Country": df[config.group_column], "Status": df["Status"],
-        "actual": df[config.target_column], "pred": pred, "lo": lo, "hi": hi,
-    })
+    work = pd.DataFrame(
+        {
+            "Country": df[config.group_column],
+            "Status": df["Status"],
+            "actual": df[config.target_column],
+            "pred": pred,
+            "lo": lo,
+            "hi": hi,
+        }
+    )
     work["covered"] = (work["actual"] >= work["lo"]) & (work["actual"] <= work["hi"])
     work["Status_corrected"] = np.where(work["Country"].isin(MISLABELLED_AS_DEVELOPING), "Developed", work["Status"])
 
@@ -163,10 +178,14 @@ def main():
         json.dump(results, f, indent=2)
     for key in ("source_labels", "corrected_labels"):
         r = results[key]
-        print(f"{key}: MAE gap {r['mae_gap_years']:+.2f} yrs (95% CI {r['mae_gap_95ci'][0]:+.2f} to {r['mae_gap_95ci'][1]:+.2f})")
+        print(
+            f"{key}: MAE gap {r['mae_gap_years']:+.2f} yrs (95% CI {r['mae_gap_95ci'][0]:+.2f} to {r['mae_gap_95ci'][1]:+.2f})"
+        )
         for g, st in r["groups"].items():
-            print(f"  {g:<10} MAE {st['mae']:.2f}  bias {st['bias']:+.2f}  coverage {st['interval_coverage_pct']}%  "
-                  f"filled-in inputs {st['inputs_filled_in_pct']}%")
+            print(
+                f"  {g:<10} MAE {st['mae']:.2f}  bias {st['bias']:+.2f}  coverage {st['interval_coverage_pct']}%  "
+                f"filled-in inputs {st['inputs_filled_in_pct']}%"
+            )
     print(f"Saved {OUT_PATH}")
 
 

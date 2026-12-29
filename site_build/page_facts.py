@@ -32,7 +32,10 @@ def count_tests() -> int:
     """The number of tests pytest collects (parametrized cases included)."""
     out = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"],
-        cwd=ROOT, capture_output=True, text=True, check=False,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout
     found = re.search(r"(\d+) tests? collected", out)
     if not found:

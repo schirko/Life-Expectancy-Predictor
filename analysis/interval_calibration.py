@@ -21,6 +21,7 @@ Groups use the corrected Status labels from analysis/fairness_check.py.
 Run from the project folder:   python -m analysis.interval_calibration
 Saves model/interval_calibration.json.
 """
+
 import json
 import os
 
@@ -54,14 +55,14 @@ def stretch(pred, lo, hi, k):
 
 def summary(sub, lo, hi):
     covered = (sub["actual"] >= lo) & (sub["actual"] <= hi)
-    return {"coverage_pct": round(float(covered.mean() * 100), 1),
-            "width_years": round(float((hi - lo).mean()), 2)}
+    return {"coverage_pct": round(float(covered.mean() * 100), 1), "width_years": round(float((hi - lo).mean()), 2)}
 
 
 def main():
     config = load_config(CONFIG_PATH, base_dir=BASE_DIR)
-    df = get_unclipped_df(config).dropna(
-        subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+    df = (
+        get_unclipped_df(config).dropna(subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+    )
     x = df[config.predictor_columns].values
     y = df[config.target_column].values
     groups = df[config.group_column].values
@@ -110,7 +111,7 @@ def main():
 
     results = {
         "method": "Cross-fitted stretch of the 10th-90th percentile tree band, GroupKFold(5) by Country; "
-                  "groups use corrected Status labels",
+        "groups use corrected Status labels",
         "target_coverage_pct": TARGET * 100,
         "evaluation": evaluation,
         "factors_fitted_on_all": factors,

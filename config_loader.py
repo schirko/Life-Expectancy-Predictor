@@ -11,6 +11,7 @@ To point the project at a different WHO-style CSV: copy an existing config
 file under config/, edit its values to match the new CSV's columns, and
 pass its path to train_model.py.
 """
+
 from __future__ import annotations
 
 import os
@@ -74,8 +75,7 @@ def load_config(path: str, base_dir: str | None = None) -> DatasetConfig:
         raise ConfigError(f"Config file {path} is empty or invalid YAML.")
     if not isinstance(raw, dict):
         raise ConfigError(
-            f"Config file {path} must hold named settings (dataset:, predictors:, ...), "
-            f"not a {type(raw).__name__}."
+            f"Config file {path} must hold named settings (dataset:, predictors:, ...), not a {type(raw).__name__}."
         )
 
     try:
@@ -97,9 +97,7 @@ def load_config(path: str, base_dir: str | None = None) -> DatasetConfig:
             for p in predictors_raw
         ]
 
-        winsorize_limits = {
-            col: tuple(limits) for col, limits in (raw.get("winsorize_limits") or {}).items()
-        }
+        winsorize_limits = {col: tuple(limits) for col, limits in (raw.get("winsorize_limits") or {}).items()}
         implicit_nulls = raw.get("implicit_nulls") or {}
         interpolation = raw.get("interpolation") or {}
 
@@ -153,9 +151,7 @@ def validate_schema(config: DatasetConfig, raw_columns: list) -> list:
 
     for col in config.id_columns:
         if col not in renamed:
-            problems.append(
-                f"ID column '{col}' not found in the CSV after cleaning."
-            )
+            problems.append(f"ID column '{col}' not found in the CSV after cleaning.")
 
     if not config.predictors:
         problems.append("Config defines no predictors.")
@@ -168,9 +164,6 @@ def validate_schema(config: DatasetConfig, raw_columns: list) -> list:
             )
 
     if config.group_column and config.group_column not in renamed:
-        problems.append(
-            f"Interpolation group_column '{config.group_column}' not found "
-            f"in the CSV after cleaning."
-        )
+        problems.append(f"Interpolation group_column '{config.group_column}' not found in the CSV after cleaning.")
 
     return problems

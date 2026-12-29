@@ -4,6 +4,7 @@ These fail when a change adds an analysis script or a notebook without naming it
 docs/DISASTER_RECOVERY.md, when the document's "Last reviewed at milestone" falls
 behind the build log, or when the committed source data no longer matches the
 checksums the document gives."""
+
 import hashlib
 import re
 from pathlib import Path
@@ -17,7 +18,12 @@ def test_every_analysis_script_is_in_the_recovery_steps():
         if script.name == "__init__.py":
             continue
         assert f"analysis.{script.stem}" in DR, f"analysis/{script.name} is not in DISASTER_RECOVERY.md"
-    for script in ["train_model.py", "tune_hyperparameters.py", "site_build.build_site", "site_build.presentation_charts"]:
+    for script in [
+        "train_model.py",
+        "tune_hyperparameters.py",
+        "site_build.build_site",
+        "site_build.presentation_charts",
+    ]:
         assert script in DR, f"{script} is not in DISASTER_RECOVERY.md"
 
 
@@ -30,8 +36,10 @@ def test_recovery_doc_reviewed_at_latest_milestone():
     doc = (ROOT / "docs" / "DOCUMENTATION.md").read_text(encoding="utf-8")
     latest = max(int(n) for n in re.findall(r"^\| (\d+)\. ", doc, flags=re.M))
     reviewed = int(re.search(r"Last reviewed at milestone: (\d+)", DR).group(1))
-    assert reviewed >= latest, (f"Build log reaches milestone {latest} but DISASTER_RECOVERY.md was last "
-                                f"reviewed at {reviewed}: update it and bump the number")
+    assert reviewed >= latest, (
+        f"Build log reaches milestone {latest} but DISASTER_RECOVERY.md was last "
+        f"reviewed at {reviewed}: update it and bump the number"
+    )
 
 
 def test_committed_source_data_matches_documented_checksums():

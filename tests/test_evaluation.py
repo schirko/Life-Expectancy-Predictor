@@ -1,5 +1,5 @@
 """The honest test really holds whole countries out, and a small model still learns."""
-import numpy as np
+
 from sklearn.metrics import r2_score
 from sklearn.model_selection import GroupKFold
 

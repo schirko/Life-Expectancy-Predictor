@@ -3,6 +3,7 @@
 Run from the project folder:   python -m pytest
 The tests use the real WHO data in data/ and the saved results in model/.
 """
+
 import os
 import sys
 
@@ -35,4 +36,7 @@ def raw_csv(config):
 @pytest.fixture(scope="session")
 def clean_df(config):
     from data_prep import get_unclipped_df
-    return get_unclipped_df(config).dropna(subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+
+    return (
+        get_unclipped_df(config).dropna(subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+    )

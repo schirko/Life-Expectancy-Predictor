@@ -1,14 +1,18 @@
 """The project-page build writes only inside its own folder and produces
 complete pages (milestones 15, 17 and the 2026-11-16 ownership rule)."""
+
 import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 ALLOWED_HOSTS = {"schirko.com", "www.schirko.com"}
-RESOURCE_TAG = re.compile(r"<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*?\b(src|href|data)=[\"']([^\"']+)", re.I)
+RESOURCE_TAG = re.compile(
+    r"<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*?\b(src|href|data)=[\"']([^\"']+)", re.I
+)
 CSS_URL = re.compile(r"(?:url\(\s*[\"']?|@import\s+[\"'])([^\"')\s]+)", re.I)
 
 
@@ -54,8 +58,9 @@ def test_outside_resource_check_catches_every_form():
 
 def run_build(root, site_dir):
     env = dict(os.environ, SITE_DIR=str(site_dir))
-    return subprocess.run([sys.executable, "-m", "site_build.build_site"], cwd=root, env=env,
-                          capture_output=True, text=True, timeout=300)
+    return subprocess.run(
+        [sys.executable, "-m", "site_build.build_site"], cwd=root, env=env, capture_output=True, text=True, timeout=300
+    )
 
 
 def test_refuses_to_write_the_portfolio_root(root, tmp_path):
@@ -81,8 +86,12 @@ def test_builds_all_pages_with_back_bar_and_noindex(root, tmp_path):
     site = tmp_path / "life-expectancy"
     result = run_build(root, site)
     assert result.returncode == 0, result.stderr
-    pages = [site / "index.html", site / "docs" / "FINDINGS.html", site / "docs" / "DOCUMENTATION.html",
-             site / "notebooks" / "Life_Expectancy_Claude.html"]
+    pages = [
+        site / "index.html",
+        site / "docs" / "FINDINGS.html",
+        site / "docs" / "DOCUMENTATION.html",
+        site / "notebooks" / "Life_Expectancy_Claude.html",
+    ]
     for page in pages:
         html = page.read_text(encoding="utf-8")
         assert "sx-backbar" in html and "/scott/backbar.css" in html, page
@@ -118,9 +127,11 @@ def test_presentation_section_only_when_exported(root, tmp_path, monkeypatch):
     presentation/, and the PDF is turned into slide images and a cover."""
     pytest.importorskip("pymupdf")
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
+
     from site_build import build_site as bs
 
     pres = tmp_path / "presentation"
@@ -128,20 +139,22 @@ def test_presentation_section_only_when_exported(root, tmp_path, monkeypatch):
     monkeypatch.setattr(bs, "PRESENTATION_DIR", pres)
     monkeypatch.setattr(bs, "SITE_DIR", tmp_path / "life-expectancy")
     bs.SITE_DIR.mkdir()
-    assert bs.presentation_html() == ""          # nothing exported: section left out
+    assert bs.presentation_html() == ""  # nothing exported: section left out
 
     def make_pdf(path, title):
         with PdfPages(path) as pdf:
             for i in range(2):
-                fig = plt.figure(figsize=(16, 9)); fig.text(0.1, 0.5, title if i == 0 else "slide 2")
-                pdf.savefig(fig); plt.close(fig)
+                fig = plt.figure(figsize=(16, 9))
+                fig.text(0.1, 0.5, title if i == 0 else "slide 2")
+                pdf.savefig(fig)
+                plt.close(fig)
 
     make_pdf(pres / "Why Does Meat Cost So Much Now.pdf", "Why does meat cost so much now?")
     stale = bs.SITE_DIR / "presentation"
     stale.mkdir()
     (stale / "life-expectancy-story.pptx").write_text("old")
-    assert bs.presentation_html() == ""          # another project's deck is never published
-    assert not stale.exists()                    # and files left from an earlier build are removed
+    assert bs.presentation_html() == ""  # another project's deck is never published
+    assert not stale.exists()  # and files left from an earlier build are removed
 
     make_pdf(pres / "Any Name.pdf", "Can you predict how long people live?")
     html = bs.presentation_html()
@@ -154,7 +167,9 @@ def test_deck_source_builds_every_slide(tmp_path):
     """site_build/export_deck.py turns the deck source into one section per slide, in
     deck order, each with a title and speaker notes (no browser needed for this part)."""
     import json
+
     from site_build import export_deck
+
     order = json.loads((export_deck.SRC / "deck.json").read_text(encoding="utf-8"))["order"]
     slides, titles, notes = export_deck.build_pages(tmp_path)
     assert len(slides) == len(order) and all(titles) and all(notes)
@@ -167,6 +182,7 @@ def test_milestone_line_and_table_come_from_the_milestones_file(root, tmp_path):
     """The line under the page title and the Milestones table are read from
     docs/Site-Milestones.md at every build (asked for by the portfolio project, 2026-12-24)."""
     from site_build.build_site import milestone_line, read_milestones
+
     rows = read_milestones()
     assert [r["n"] for r in rows] == list(range(1, len(rows) + 1))
     line = milestone_line(rows)
@@ -185,21 +201,23 @@ def test_page_and_deck_numbers_match_the_results(root):
     from site_build.page_facts import page_facts
 
     facts = page_facts()
-    template = open(os.path.join(root, "site_build", "site_template.html"), encoding="utf-8").read()
+    template = Path(root, "site_build", "site_template.html").read_text(encoding="utf-8")
     for typed in ["Somalia has no data for", "46 automated tests", " 606\n", "the 121 heavy"]:
         assert typed not in template, f"hand-typed number back in the template: {typed!r}"
 
     slides = os.path.join(root, "presentation", "deck_source", "slides")
 
     def slide(name):
-        return open(os.path.join(slides, name), encoding="utf-8").read()
+        return Path(slides, name).read_text(encoding="utf-8")
 
     assert f"{facts['n_tests']} automated tests" in slide("how.html")
     assert f'<p class="num">{facts["zeros_pct_expenditure"]}</p>' in slide("data.html")
     assert f"{facts['zeros_2015']} of {facts['n_countries']}" in slide("hidden.html")
     assert f"{facts['n_countries']} countries" in slide("question.html")
     assert f"{facts['n_rows']:,} rows" in slide("question.html")
-    assert f"{facts['hardest_country']} has no data at all for {facts['hardest_empty_word']} inputs" in slide("hardest.html")
+    assert f"{facts['hardest_country']} has no data at all for {facts['hardest_empty_word']} inputs" in slide(
+        "hardest.html"
+    )
 
 
 def test_published_test_counts_match(root):
@@ -207,7 +225,7 @@ def test_published_test_counts_match(root):
     from site_build.page_facts import count_tests
 
     n = count_tests()
-    readme = open(os.path.join(root, "README.md"), encoding="utf-8").read()
-    documentation = open(os.path.join(root, "docs", "DOCUMENTATION.md"), encoding="utf-8").read()
+    readme = Path(root, "README.md").read_text(encoding="utf-8")
+    documentation = Path(root, "docs", "DOCUMENTATION.md").read_text(encoding="utf-8")
     assert f"# {n} automated tests" in readme and f"{n} tests in `tests/`" in readme
     assert f"| `tests/` | {n} automated tests" in documentation

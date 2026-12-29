@@ -8,6 +8,7 @@ the same cleaning logic (normalize headers, fix implicit nulls, interpolate
 per-entity, winsorize, drop columns) can be reused for a differently-shaped
 WHO-style CSV just by writing a new config -- without touching this code.
 """
+
 from __future__ import annotations
 
 import warnings
@@ -40,15 +41,11 @@ def _fix_implicit_nulls(df: pd.DataFrame, config: DatasetConfig) -> pd.DataFrame
     for col, bounds in config.range_as_null.items():
         if col in df.columns:
             lo, hi = bounds
-            df[col] = df[col].apply(
-                lambda v: np.nan if pd.notnull(v) and (v < lo or v > hi) else v
-            )
+            df[col] = df[col].apply(lambda v: np.nan if pd.notnull(v) and (v < lo or v > hi) else v)
     return df
 
 
-def _interpolate_grouped(
-    df: pd.DataFrame, config: DatasetConfig, feature_cols: list
-) -> pd.DataFrame:
+def _interpolate_grouped(df: pd.DataFrame, config: DatasetConfig, feature_cols: list) -> pd.DataFrame:
     """Interpolate within each entity's (e.g. country's) time series, then
     fall back to that entity's median, then the overall column median.
     If no group_column is configured, this step is skipped."""
@@ -149,9 +146,7 @@ class FoldWinsorizer(BaseEstimator, TransformerMixin):
 
 def fold_winsorizer(config: DatasetConfig) -> FoldWinsorizer:
     """A FoldWinsorizer set up with the config's limits for each predictor."""
-    return FoldWinsorizer(
-        limits=[tuple(config.winsorize_limits.get(c, (0.0, 0.0))) for c in config.predictor_columns]
-    )
+    return FoldWinsorizer(limits=[tuple(config.winsorize_limits.get(c, (0.0, 0.0))) for c in config.predictor_columns])
 
 
 def missingness_report(config: DatasetConfig) -> list:

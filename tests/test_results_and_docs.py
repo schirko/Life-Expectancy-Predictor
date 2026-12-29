@@ -1,13 +1,21 @@
 """Saved results are where they should be, and the headline numbers in the
 README, findings and documentation match them. A failure here means the docs
 need updating after a re-run."""
+
 import json
 import os
 
 import pytest
 
-RESULT_FILES = ["metadata.json", "diagnostics.json", "tuning_results.json", "leak_check.json",
-                "fairness_check.json", "interval_calibration.json", "shrinkage_check.json"]
+RESULT_FILES = [
+    "metadata.json",
+    "diagnostics.json",
+    "tuning_results.json",
+    "leak_check.json",
+    "fairness_check.json",
+    "interval_calibration.json",
+    "shrinkage_check.json",
+]
 
 
 def load(root, name):
@@ -27,8 +35,8 @@ def test_every_analysis_has_saved_results(root, name):
 
 def test_scores_are_in_the_expected_range(root):
     meta = load(root, "metadata.json")
-    assert 0.95 < meta["test_r2"] < 0.97          # random split
-    assert 0.88 < meta["cv_r2_mean"] < 0.92       # countries held out
+    assert 0.95 < meta["test_r2"] < 0.97  # random split
+    assert 0.88 < meta["cv_r2_mean"] < 0.92  # countries held out
 
 
 def test_readme_headline_matches_results(root):
@@ -59,9 +67,11 @@ def test_documentation_tables_match_results(root):
 
 def test_outside_data_table_covers_every_country_year(root):
     """Milestone 25: the joined outside-data table has one row per WHO country-year and no gaps."""
-    import pandas as pd
     from pathlib import Path
+
+    import pandas as pd
     import pytest
+
     root = Path(root)
     table = root / "data" / "external" / "outside_data_by_country_year.csv"
     if not table.exists():
@@ -79,6 +89,7 @@ def test_outside_data_check_is_a_null_result_as_documented(root):
     reporting signals made it worse. The saved results must still say so."""
     import json
     from pathlib import Path
+
     od = json.loads((Path(root) / "model" / "outside_data_check.json").read_text(encoding="utf-8"))
     boot = od["paired_bootstrap_vs_base"]
     assert abs(boot["+conflict"]["mean_change_years"]) < 0.01

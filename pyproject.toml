@@ -1,0 +1,27 @@
+# Settings for tools only. The project's own settings live in config/who_life_expectancy.yaml.
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"          # CI runs 3.12; the owner's PC runs 3.14
+# Notebooks are left out of Ruff here, on purpose: their saved outputs are published as they ran, and
+# reformatting their code would make the code on the page differ from the code that produced the outputs.
+# They are checked by baseline/check_notebooks_ran.py on every commit and re-run monthly instead.
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["F", "E722", "B", "BLE", "S", "PERF", "SIM", "C4", "UP", "RET", "PIE", "I", "T20", "ERA", "NPY"]
+ignore = ["S101"]                 # assert in tests is how pytest works
+unfixable = ["ERA001"]            # never delete a comment automatically
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/**" = ["T20"]
+"analysis/**" = ["T20"]           # command-line analysis scripts report with print
+"tests/**" = ["T20"]
+"baseline/**" = ["T20", "S603"]   # the baseline's own scripts report with print and run pytest
+"train_model.py" = ["T20"]        # command-line scripts report progress with print
+"tune_hyperparameters.py" = ["T20"]
+"site_build/**" = ["T20"]         # the page and deck builds report with print
+
+[tool.intellidec.baseline]
+no_rerun = [                           # notebooks the monthly re-run skips, each with its reason
+]

@@ -27,21 +27,22 @@ Writes model/outside_data_check.json. The hard numbers for the docs are in
 "variants" and "paired_bootstrap"; "per_country" has every country's miss under
 every variant for the notebook.
 """
+
 import json
 import os
 import sys
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
-from sklearn.ensemble import RandomForestRegressor
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from analysis.fairness_check import MISLABELLED_AS_DEVELOPING  # noqa: E402
 from config_loader import load_config  # noqa: E402
 from data_prep import FoldWinsorizer, get_unclipped_df  # noqa: E402
-from analysis.fairness_check import MISLABELLED_AS_DEVELOPING  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTSIDE = os.path.join(ROOT, "data", "external", "outside_data_by_country_year.csv")
@@ -60,11 +61,17 @@ N_BOOT = 2000
 def pipeline(config, cols):
     limits = [tuple(config.winsorize_limits.get(c, (0.0, 0.0))) for c in cols]  # new inputs: no clipping
     mp = config.model_params
-    return Pipeline([
-        ("clip", FoldWinsorizer(limits=limits)),
-        ("rf", RandomForestRegressor(n_estimators=mp.get("n_estimators", 200),
-                                     random_state=mp.get("random_state", 42), n_jobs=-1)),
-    ])
+    return Pipeline(
+        [
+            ("clip", FoldWinsorizer(limits=limits)),
+            (
+                "rf",
+                RandomForestRegressor(
+                    n_estimators=mp.get("n_estimators", 200), random_state=mp.get("random_state", 42), n_jobs=-1
+                ),
+            ),
+        ]
+    )
 
 
 def out_of_fold(config, df, cols, folds):
@@ -94,7 +101,9 @@ def check_outside_coverage(df, columns):
 
 def main():
     config = load_config(os.path.join(ROOT, "config", "who_life_expectancy.yaml"), base_dir=ROOT)
-    df = get_unclipped_df(config).dropna(subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+    df = (
+        get_unclipped_df(config).dropna(subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+    )
     outside = pd.read_csv(OUTSIDE)
     df = df.merge(outside, how="left", on=["Country", "Year"])
     check_outside_coverage(df, EXTRA["+all"])
@@ -121,8 +130,10 @@ def main():
             "mae_developing": round(float(gap["Developing"]), 3),
             "fairness_gap": round(float(gap["Developing"] - gap["Developed"]), 3),
         }
-        print(f"{name:11s} inputs={len(cols):2d}  R²={summary[name]['r2_mean']:.4f}  "
-              f"miss={summary[name]['oof_mae']:.3f}  gap={summary[name]['fairness_gap']:.3f}")
+        print(
+            f"{name:11s} inputs={len(cols):2d}  R²={summary[name]['r2_mean']:.4f}  "
+            f"miss={summary[name]['oof_mae']:.3f}  gap={summary[name]['fairness_gap']:.3f}"
+        )
 
     hardest = per_country["base"].sort_values(ascending=False).head(N_HARD).index.tolist()
     for name in variants:
@@ -137,16 +148,20 @@ def main():
         diff = (per_country[name] - per_country["base"]).to_numpy()
         draws = np.array([diff[rng.integers(0, len(diff), len(diff))].mean() for _ in range(N_BOOT)])
         lo, hi = np.percentile(draws, [2.5, 97.5])
-        boot[name] = {"mean_change_years": round(float(diff.mean()), 4),
-                      "ci95": [round(float(lo), 4), round(float(hi), 4)],
-                      "share_of_draws_below_zero": round(float((draws < 0).mean()), 3),
-                      "countries_improved": int((diff < -0.05).sum()),
-                      "countries_worsened": int((diff > 0.05).sum())}
+        boot[name] = {
+            "mean_change_years": round(float(diff.mean()), 4),
+            "ci95": [round(float(lo), 4), round(float(hi), 4)],
+            "share_of_draws_below_zero": round(float((draws < 0).mean()), 3),
+            "countries_improved": int((diff < -0.05).sum()),
+            "countries_worsened": int((diff > 0.05).sum()),
+        }
 
     # Where did +all change the most?
     change_all = (per_country["+all"] - per_country["base"]).sort_values()
-    biggest = {"most_improved": {k: round(float(v), 2) for k, v in change_all.head(8).items()},
-               "most_worsened": {k: round(float(v), 2) for k, v in change_all.tail(8)[::-1].items()}}
+    biggest = {
+        "most_improved": {k: round(float(v), 2) for k, v in change_all.head(8).items()},
+        "most_worsened": {k: round(float(v), 2) for k, v in change_all.tail(8)[::-1].items()},
+    }
 
     # How much signal is in each outside input? Permutation importance inside the +all model, out of fold.
     cols_all = config.predictor_columns + EXTRA["+all"]
@@ -164,10 +179,12 @@ def main():
 
     results = {
         "method": "GroupKFold(5) by Country, same folds for every variant; leak-free clipping on the 13 WHO inputs, "
-                  "no clipping on outside inputs; RandomForest(200, seed 42)",
-        "sources": {"conflict": "UCDP Battle-Related Deaths Dataset v26.1, conflict level",
-                    "epidemic": "EM-DAT custom request 2026-11-24, Disaster Type = Epidemic, 2000-2015",
-                    "reporting": "computed from the WHO file: share of inputs filled in, year-to-year volatility"},
+        "no clipping on outside inputs; RandomForest(200, seed 42)",
+        "sources": {
+            "conflict": "UCDP Battle-Related Deaths Dataset v26.1, conflict level",
+            "epidemic": "EM-DAT custom request 2026-11-24, Disaster Type = Epidemic, 2000-2015",
+            "reporting": "computed from the WHO file: share of inputs filled in, year-to-year volatility",
+        },
         "variants": summary,
         "hardest_18_of_base": hardest,
         "paired_bootstrap_vs_base": boot,
@@ -178,10 +195,12 @@ def main():
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
-    print(f"\nHardest 18 (base): miss " + ", ".join(f"{n} {summary[n]['mae_hardest_18_of_base']:.2f}" for n in variants))
+    print("\nHardest 18 (base): miss " + ", ".join(f"{n} {summary[n]['mae_hardest_18_of_base']:.2f}" for n in variants))
     for name, b in boot.items():
-        print(f"{name:11s} change vs base {b['mean_change_years']:+.3f} yrs, 95% CI {b['ci95']}, "
-              f"improved {b['countries_improved']}, worsened {b['countries_worsened']}")
+        print(
+            f"{name:11s} change vs base {b['mean_change_years']:+.3f} yrs, 95% CI {b['ci95']}, "
+            f"improved {b['countries_improved']}, worsened {b['countries_worsened']}"
+        )
     print("outside-input importance (+all):", importance)
     print("most improved:", biggest["most_improved"])
     print("most worsened:", biggest["most_worsened"])

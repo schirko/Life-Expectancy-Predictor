@@ -25,11 +25,11 @@ countries it never saw:
 Run from the project folder:   python -m analysis.shrinkage_check
 Saves model/shrinkage_check.json. Takes about a minute.
 """
+
 import json
 import os
 
 import numpy as np
-import pandas as pd
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, r2_score
@@ -93,8 +93,9 @@ def evaluate(actual, pred, groups_status):
 
 def main():
     config = load_config(CONFIG_PATH, base_dir=BASE_DIR)
-    df = get_unclipped_df(config).dropna(
-        subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+    df = (
+        get_unclipped_df(config).dropna(subset=config.predictor_columns + [config.target_column]).reset_index(drop=True)
+    )
     x = df[config.predictor_columns].values
     y = df[config.target_column].values
     countries = df[config.group_column].values
@@ -120,8 +121,8 @@ def main():
 
     results = {
         "decile_bias_raw": {
-            "by_true_value": by_decile(y),       # chart: the pull toward the middle
-            "by_prediction": by_decile(raw),     # chart: calibration (flat = fine)
+            "by_true_value": by_decile(y),  # chart: the pull toward the middle
+            "by_prediction": by_decile(raw),  # chart: calibration (flat = fine)
         },
         "method": "Nested GroupKFold(5) by Country; corrections fitted on inner out-of-fold predictions only",
         "A_raw": evaluate(y, raw, status),
@@ -132,10 +133,12 @@ def main():
         json.dump(results, f, indent=2)
     for k in ("A_raw", "B_linear", "C_isotonic"):
         r = results[k]
-        print(f"{k:<11} MAE {r['mae']:.3f}  R2 {r['r2']:.4f}  slope {r['calibration_slope']:.3f}  "
-              f"true-low10 {r['bias_lowest_10pct']:+.2f}  true-high10 {r['bias_highest_10pct']:+.2f}  "
-              f"pred-low10 {r['bias_lowest_10pct_of_predictions']:+.2f}  pred-high10 {r['bias_highest_10pct_of_predictions']:+.2f}  "
-              f"dev {r['mae_developed']:.2f}  dvg {r['mae_developing']:.2f}")
+        print(
+            f"{k:<11} MAE {r['mae']:.3f}  R2 {r['r2']:.4f}  slope {r['calibration_slope']:.3f}  "
+            f"true-low10 {r['bias_lowest_10pct']:+.2f}  true-high10 {r['bias_highest_10pct']:+.2f}  "
+            f"pred-low10 {r['bias_lowest_10pct_of_predictions']:+.2f}  pred-high10 {r['bias_highest_10pct_of_predictions']:+.2f}  "
+            f"dev {r['mae_developed']:.2f}  dvg {r['mae_developing']:.2f}"
+        )
     print(f"Saved {OUT_PATH}")
 
 

@@ -15,6 +15,7 @@ dependence for HIV/AIDS, computed as in notebook 4), hardest (worst countries), 
 vs by prediction), band (interval coverage before/after), showdown (four
 algorithms), cover_bg (title backdrop: true vs predicted, dark).
 """
+
 import json
 import sys
 from pathlib import Path
@@ -71,10 +72,20 @@ def two_scores():
         style(ax)
         bars = ax.bar(["Random rows\nheld out", "Whole countries\nheld out"], vals, color=[GOLD, GREEN], width=0.6)
         for b, v in zip(bars, vals):
-            ax.text(b.get_x() + b.get_width() / 2, v, f"{v:.2f}{unit}", ha="center", va="bottom", fontsize=20, color=INK, fontweight="bold")
+            ax.text(
+                b.get_x() + b.get_width() / 2,
+                v,
+                f"{v:.2f}{unit}",
+                ha="center",
+                va="bottom",
+                fontsize=20,
+                color=INK,
+                fontweight="bold",
+            )
         ax.set_title(title, fontsize=20, pad=14)
         ax.set_ylim(0, max(vals) * 1.25)
-        ax.set_xticks(range(2)); ax.set_xticklabels(["Random rows\nheld out", "Whole countries\nheld out"], fontsize=16)
+        ax.set_xticks(range(2))
+        ax.set_xticklabels(["Random rows\nheld out", "Whole countries\nheld out"], fontsize=16)
     fig.tight_layout(w_pad=3)
     save(fig, "two_scores.png")
 
@@ -90,8 +101,14 @@ def hidden_zeros():
     ax.set_title("Countries reporting exactly zero health spending, by year", fontsize=20, pad=14)
     n_countries = raw["Country"].nunique()
     ax.set_ylabel(f"Countries (of {n_countries})", fontsize=15)
-    ax.annotate(f"2015: {int(zeros.loc[2015])} of {n_countries}", xy=(2015, zeros.loc[2015]), xytext=(2009.5, 150), fontsize=17, color=INK,
-                arrowprops=dict(arrowstyle="->", color=INK))
+    ax.annotate(
+        f"2015: {int(zeros.loc[2015])} of {n_countries}",
+        xy=(2015, zeros.loc[2015]),
+        xytext=(2009.5, 150),
+        fontsize=17,
+        color=INK,
+        arrowprops=dict(arrowstyle="->", color=INK),
+    )
     ax.set_xticks(range(2000, 2016, 3))
     fig.tight_layout()
     save(fig, "hidden_zeros.png")
@@ -117,29 +134,36 @@ def drivers():
 def hiv_curve():
     """Partial dependence computed by hand, exactly as notebook 4 does it (the saved
     sklearn curve runs far past where the data is)."""
+    from sklearn.model_selection import train_test_split
+
     from data_prep import get_unclipped_df
     from train_model import rf_pipeline
-    from sklearn.model_selection import train_test_split
 
     config = load_config(str(ROOT / "config" / "who_life_expectancy.yaml"), base_dir=str(ROOT))
     df = get_unclipped_df(config)
-    X = df[config.predictor_columns].to_numpy(); y = df[config.target_column].to_numpy()
+    X = df[config.predictor_columns].to_numpy()
+    y = df[config.target_column].to_numpy()
     mp = config.model_params
     X_tr, X_te, y_tr, _ = train_test_split(X, y, test_size=mp["test_size"], random_state=mp["random_state"])
-    model = rf_pipeline(config, n_estimators=mp["n_estimators"], random_state=mp["random_state"], n_jobs=-1).fit(X_tr, y_tr)
+    model = rf_pipeline(config, n_estimators=mp["n_estimators"], random_state=mp["random_state"], n_jobs=-1).fit(
+        X_tr, y_tr
+    )
     j = config.predictor_columns.index("HIV_AIDS")
     lo, hi = np.percentile(X_te[:, j], [2, 90])
     grid = np.linspace(lo, hi, 40)
     avg = []
     for v in grid:
-        X_mod = X_te.copy(); X_mod[:, j] = v
+        X_mod = X_te.copy()
+        X_mod[:, j] = v
         avg.append(model.predict(X_mod).mean())
     fig, ax = plt.subplots(figsize=(11, 5))
     style(ax)
     ax.plot(grid, avg, color=BLUE, lw=4)
     ax.set_xlabel("HIV/AIDS deaths per 1,000 (ages 0-4), middle 88% of the data", fontsize=15)
     ax.set_ylabel("Predicted life expectancy (years)", fontsize=15)
-    ax.set_title(f"Any serious HIV burden costs about {avg[0] - avg[-1]:.0f} years, most of it at once", fontsize=20, pad=14)
+    ax.set_title(
+        f"Any serious HIV burden costs about {avg[0] - avg[-1]:.0f} years, most of it at once", fontsize=20, pad=14
+    )
     fig.tight_layout()
     save(fig, "hiv_curve.png")
 
@@ -166,12 +190,16 @@ def hardest():
 def shrinkage():
     shr = results("shrinkage_check")["decile_bias_raw"]
     fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
-    for ax, key, title in [(axes[0], "by_true_value", "Sliced by the TRUE value"), (axes[1], "by_prediction", "Sliced by the PREDICTION")]:
+    for ax, key, title in [
+        (axes[0], "by_true_value", "Sliced by the TRUE value"),
+        (axes[1], "by_prediction", "Sliced by the PREDICTION"),
+    ]:
         style(ax)
         v = -np.array(shr[key])  # file stores truth minus prediction; show prediction minus truth
         ax.bar(range(10), v, color=[RUST if a > 0 else BLUE for a in v])
         ax.axhline(0, color=INK, lw=1)
-        ax.set_xticks([0, 9]); ax.set_xticklabels(["shortest\nlives", "longest\nlives"], fontsize=14)
+        ax.set_xticks([0, 9])
+        ax.set_xticklabels(["shortest\nlives", "longest\nlives"], fontsize=14)
         ax.set_title(title, fontsize=18, pad=12)
     axes[0].set_ylabel("Average miss (years)\nabove 0 = predicted too high", fontsize=14)
     fig.suptitle("The pattern is there by truth, gone by prediction", fontsize=20, color=INK, y=1.02)
@@ -194,7 +222,8 @@ def band():
         ax.text(xi + 0.18, a + 0.5, f"{a:.0f}%", ha="center", fontsize=16, color=INK, fontweight="bold")
     ax.axhline(80, color=RUST, lw=2, ls="--")
     ax.text(-0.42, 80.4, "promised: 80%", color=RUST, fontsize=14, ha="left", va="bottom")
-    ax.set_xticks(x); ax.set_xticklabels(groups, fontsize=16)
+    ax.set_xticks(x)
+    ax.set_xticklabels(groups, fontsize=16)
     ax.set_ylim(70, 86)
     ax.set_ylabel("How often the truth is inside the band", fontsize=14)
     ax.set_title("The uncertainty band was overconfident for developing countries", fontsize=18, pad=14)
@@ -211,7 +240,9 @@ def showdown():
     style(ax)
     bars = ax.bar(names, vals, color=[GREEN, BLUE, BLUE, GRID_L], width=0.6)
     for b, v in zip(bars, vals):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.004, f"{v:.3f}", ha="center", fontsize=17, color=INK, fontweight="bold")
+        ax.text(
+            b.get_x() + b.get_width() / 2, v + 0.004, f"{v:.3f}", ha="center", fontsize=17, color=INK, fontweight="bold"
+        )
     ax.set_ylim(0.78, 0.94)
     ax.set_ylabel("R² on unseen countries", fontsize=14)
     ax.set_title("Four algorithms, same honest test: the tree models tie", fontsize=18, pad=14)
@@ -223,7 +254,8 @@ def showdown():
 def cover_bg():
     oof = pd.read_csv(ROOT / "notebooks" / "oof_predictions.csv")
     fig, ax = plt.subplots(figsize=(16, 9))
-    fig.patch.set_facecolor(DARK_BG); ax.set_facecolor(DARK_BG)
+    fig.patch.set_facecolor(DARK_BG)
+    ax.set_facecolor(DARK_BG)
     ax.scatter(oof["truth"], oof["oof_prediction"], s=14, alpha=0.35, color="#C9553F", linewidths=0)
     ax.plot([35, 90], [35, 90], color="#C9553F", lw=1.5, alpha=0.6)
     ax.axis("off")

@@ -1,6 +1,7 @@
 """The notebooks listed for the project page exist, carry saved outputs and have
 no error outputs (milestone 23). The page build exports saved outputs and never
 re-runs a notebook, so a notebook committed without outputs would publish empty."""
+
 import json
 from pathlib import Path
 
@@ -26,7 +27,10 @@ def test_explanatory_notebooks_use_the_four_headings():
     """Every numbered notebook follows the reading pattern the documentation promises."""
     root = Path(__file__).resolve().parents[1]
     for path in sorted((root / "notebooks").glob("0[1-7]_*.ipynb")):
-        text = " ".join(c["source"] if isinstance(c["source"], str) else "".join(c["source"])
-                        for c in json.loads(path.read_text(encoding="utf-8"))["cells"] if c["cell_type"] == "markdown")
+        text = " ".join(
+            c["source"] if isinstance(c["source"], str) else "".join(c["source"])
+            for c in json.loads(path.read_text(encoding="utf-8"))["cells"]
+            if c["cell_type"] == "markdown"
+        )
         for heading in ["What we are looking for", "How to read it", "What it means", "What's next and why"]:
             assert heading in text, f"{path.name} is missing '{heading}'"

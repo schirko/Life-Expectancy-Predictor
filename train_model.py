@@ -9,6 +9,7 @@ Usage:
     python train_model.py                          # uses the default config
     python train_model.py config/my_other.yaml      # uses a different config
 """
+
 import json
 import os
 import sys
@@ -21,12 +22,12 @@ from sklearn.ensemble import (
     HistGradientBoostingRegressor,
     RandomForestRegressor,
 )
-from sklearn.linear_model import LinearRegression
-from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.preprocessing import StandardScaler
 from sklearn.inspection import partial_dependence, permutation_importance
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import GroupKFold, KFold, train_test_split
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 from config_loader import ConfigError, load_config, validate_schema
 from data_prep import (
@@ -55,10 +56,12 @@ def rf_pipeline(config, n_estimators, random_state, n_jobs=None):
     """Outlier clipping learned from the training rows, then the Random Forest.
     Fitting the pipeline on a training split means the clip limits never see
     the held-out rows (milestone 15: removing the winsorizing leak)."""
-    return Pipeline([
-        ("clip", fold_winsorizer(config)),
-        ("rf", RandomForestRegressor(n_estimators=n_estimators, random_state=random_state, n_jobs=n_jobs)),
-    ])
+    return Pipeline(
+        [
+            ("clip", fold_winsorizer(config)),
+            ("rf", RandomForestRegressor(n_estimators=n_estimators, random_state=random_state, n_jobs=n_jobs)),
+        ]
+    )
 
 
 def compute_cv_comparison(config, df, x, y, n_estimators, random_state, n_splits=5):
@@ -124,16 +127,10 @@ def compute_cv_comparison(config, df, x, y, n_estimators, random_state, n_splits
 
     # Per-entity errors under group CV (every row predicted by a model
     # that never saw that entity).
-    err_df = pd.DataFrame(
-        {"group": groups, "abs_err": np.abs(y - group_oof)}
-    )
+    err_df = pd.DataFrame({"group": groups, "abs_err": np.abs(y - group_oof)})
     if "Status" in df.columns:
         err_df["status"] = df["Status"].values
-    by_group = (
-        err_df.groupby("group")["abs_err"]
-        .agg(["mean", "count"])
-        .sort_values("mean", ascending=False)
-    )
+    by_group = err_df.groupby("group")["abs_err"].agg(["mean", "count"]).sort_values("mean", ascending=False)
     per_group = [
         {"group": str(g), "mean_abs_error": round(float(r["mean"]), 3), "n_rows": int(r["count"])}
         for g, r in by_group.iterrows()
@@ -203,7 +200,9 @@ def compute_hard_country_analysis(config, df, y, oof, groups, top_n=15):
 
     by = work.groupby(config.group_column)
     summ = by.agg(
-        mae=("abs_err", "mean"), bias=("err", "mean"), mean_actual=("actual", "mean"),
+        mae=("abs_err", "mean"),
+        bias=("err", "mean"),
+        mean_actual=("actual", "mean"),
         n_rows=("err", "size"),
     )
     if "status" in work.columns:
@@ -222,9 +221,15 @@ def compute_hard_country_analysis(config, df, y, oof, groups, top_n=15):
         "r2_without_top": round(float(r2_score(y[keep.values], oof[keep.values])), 3),
         "hardest_group": str(summ.index[0]),
         "hardest_mae": round(float(summ["mae"].iloc[0]), 2),
-        "r2_without_hardest": round(float(r2_score(
-            y[(work[config.group_column] != summ.index[0]).values],
-            oof[(work[config.group_column] != summ.index[0]).values])), 3),
+        "r2_without_hardest": round(
+            float(
+                r2_score(
+                    y[(work[config.group_column] != summ.index[0]).values],
+                    oof[(work[config.group_column] != summ.index[0]).values],
+                )
+            ),
+            3,
+        ),
     }
 
     # 2. Shrinkage toward the middle: signed error by band of the true target
@@ -233,13 +238,15 @@ def compute_hard_country_analysis(config, df, y, oof, groups, top_n=15):
     labels = ["lowest 10%", "low", "middle 40%", "high", "highest 10%"]
     by_band = []
     for i, (band, sub) in enumerate(work.groupby(bands, observed=True)):
-        by_band.append({
-            "band": labels[i] if len(edges) == 6 else str(band),
-            "range": f"{band.left:.0f}-{band.right:.0f}",
-            "n_rows": int(len(sub)),
-            "bias": round(float(sub["err"].mean()), 2),
-            "mean_abs_error": round(float(sub["abs_err"].mean()), 2),
-        })
+        by_band.append(
+            {
+                "band": labels[i] if len(edges) == 6 else str(band),
+                "range": f"{band.left:.0f}-{band.right:.0f}",
+                "n_rows": int(len(sub)),
+                "bias": round(float(sub["err"].mean()), 2),
+                "mean_abs_error": round(float(sub["abs_err"].mean()), 2),
+            }
+        )
 
     # 3. Which predictors' entity averages track entity error?
     feat_means = by[preds].mean()
@@ -258,22 +265,23 @@ def compute_hard_country_analysis(config, df, y, oof, groups, top_n=15):
     summ["empty_predictors"] = empty.reindex(summ.index).fillna(0).astype(int)
     summ["empty_group"] = pd.cut(summ["empty_predictors"], [-1, 0, 1, 99], labels=["0", "1", "2+"])
     missing_check = [
-        {"empty_predictors": str(k), "n_groups": int(len(v)),
-         "mean_abs_error": round(float(v["mae"].mean()), 2)}
+        {"empty_predictors": str(k), "n_groups": int(len(v)), "mean_abs_error": round(float(v["mae"].mean()), 2)}
         for k, v in summ.groupby("empty_group", observed=True)
     ]
     rho_missing = summ[["mae", "empty_predictors"]].corr(method="spearman").iloc[0, 1]
 
     hardest = []
     for g, r in summ.head(top_n).iterrows():
-        hardest.append({
-            "group": str(g),
-            "mean_abs_error": round(float(r["mae"]), 2),
-            "bias": round(float(r["bias"]), 2),
-            "mean_actual": round(float(r["mean_actual"]), 1),
-            "status": str(r["status"]) if "status" in summ.columns else "",
-            "empty_predictors": int(r["empty_predictors"]),
-        })
+        hardest.append(
+            {
+                "group": str(g),
+                "mean_abs_error": round(float(r["mae"]), 2),
+                "bias": round(float(r["bias"]), 2),
+                "mean_actual": round(float(r["mean_actual"]), 1),
+                "status": str(r["status"]) if "status" in summ.columns else "",
+                "empty_predictors": int(r["empty_predictors"]),
+            }
+        )
     return {
         "concentration": concentration,
         "by_target_band": by_band,
@@ -302,11 +310,12 @@ def compute_model_showdown(config, df, x, y, groups, n_estimators, random_state,
     factories = {
         "Random Forest (deployed)": lambda: rf_pipeline(config, n_estimators, random_state, n_jobs=-1),
         "Gradient Boosting": lambda: make_pipeline(
-            fold_winsorizer(config), GradientBoostingRegressor(random_state=random_state)),
+            fold_winsorizer(config), GradientBoostingRegressor(random_state=random_state)
+        ),
         "Hist Gradient Boosting": lambda: make_pipeline(
-            fold_winsorizer(config), HistGradientBoostingRegressor(random_state=random_state)),
-        "Linear Regression": lambda: make_pipeline(
-            fold_winsorizer(config), StandardScaler(), LinearRegression()),
+            fold_winsorizer(config), HistGradientBoostingRegressor(random_state=random_state)
+        ),
+        "Linear Regression": lambda: make_pipeline(fold_winsorizer(config), StandardScaler(), LinearRegression()),
     }
     lo_cut, hi_cut = np.quantile(y, [0.10, 0.90])
     n_top = max(1, int(round(len(set(groups)) * 0.10)))
@@ -322,17 +331,19 @@ def compute_model_showdown(config, df, x, y, groups, n_estimators, random_state,
         err = y - oof
         per_country = pd.Series(np.abs(err)).groupby(groups).mean().sort_values(ascending=False)
         country_err[name] = per_country
-        rows.append({
-            "model": name,
-            "r2_mean": round(float(np.mean(fold_r2)), 4),
-            "r2_std": round(float(np.std(fold_r2)), 4),
-            "mae": round(float(np.abs(err).mean()), 3),
-            "bias_lowest_10pct": round(float(err[y <= lo_cut].mean()), 2),
-            "bias_highest_10pct": round(float(err[y >= hi_cut].mean()), 2),
-            "hardest_country": str(per_country.index[0]),
-            "hardest_country_mae": round(float(per_country.iloc[0]), 2),
-            "top10pct_error_share": round(float(per_country.head(n_top).sum() / per_country.sum() * 100), 1),
-        })
+        rows.append(
+            {
+                "model": name,
+                "r2_mean": round(float(np.mean(fold_r2)), 4),
+                "r2_std": round(float(np.std(fold_r2)), 4),
+                "mae": round(float(np.abs(err).mean()), 3),
+                "bias_lowest_10pct": round(float(err[y <= lo_cut].mean()), 2),
+                "bias_highest_10pct": round(float(err[y >= hi_cut].mean()), 2),
+                "hardest_country": str(per_country.index[0]),
+                "hardest_country_mae": round(float(per_country.iloc[0]), 2),
+                "top10pct_error_share": round(float(per_country.head(n_top).sum() / per_country.sum() * 100), 1),
+            }
+        )
 
     # Do the models agree on WHICH countries are hard? (Spearman on country error.)
     base = country_err["Random Forest (deployed)"]
@@ -358,8 +369,7 @@ def main():
 
     if not os.path.exists(config.source_csv):
         raise FileNotFoundError(
-            f"CSV not found at '{config.source_csv}' (from dataset.source_csv "
-            f"in {config_path}). Check that path."
+            f"CSV not found at '{config.source_csv}' (from dataset.source_csv in {config_path}). Check that path."
         )
 
     # Validate the config against the CSV's actual (raw, pre-cleaning)
@@ -372,8 +382,7 @@ def main():
         for p in problems:
             print(f"  - {p}")
         raise ConfigError(
-            f"{len(problems)} problem(s) found between the config and the CSV. "
-            f"Fix the config or the CSV and try again."
+            f"{len(problems)} problem(s) found between the config and the CSV. Fix the config or the CSV and try again."
         )
     print("Schema validation passed.")
 
@@ -393,9 +402,7 @@ def main():
     random_state = mp.get("random_state", 42)
     n_estimators = mp.get("n_estimators", 200)
 
-    x_train_raw, x_test_raw, y_train, y_test = train_test_split(
-        x, y, test_size=test_size, random_state=random_state
-    )
+    x_train_raw, x_test_raw, y_train, y_test = train_test_split(x, y, test_size=test_size, random_state=random_state)
 
     # Learn the clip limits from the training rows only, then clip both sets.
     pipe = rf_pipeline(config, n_estimators, random_state)
@@ -500,9 +507,7 @@ def main():
     residuals = (y_test - y_pred).tolist()
 
     print("  Running permutation importance (uses the held-out test set)...")
-    perm = permutation_importance(
-        model, x_test, y_test, n_repeats=10, random_state=random_state, n_jobs=-1
-    )
+    perm = permutation_importance(model, x_test, y_test, n_repeats=10, random_state=random_state, n_jobs=-1)
     permutation_importances = sorted(
         [
             {
@@ -510,9 +515,7 @@ def main():
                 "importance_mean": float(mean),
                 "importance_std": float(std),
             }
-            for col, mean, std in zip(
-                config.predictor_columns, perm.importances_mean, perm.importances_std
-            )
+            for col, mean, std in zip(config.predictor_columns, perm.importances_mean, perm.importances_std)
         ],
         key=lambda d: d["importance_mean"],
         reverse=True,
@@ -523,9 +526,7 @@ def main():
     partial_dependence_data = {}
     for feat in top_features:
         idx = config.predictor_columns.index(feat)
-        pdp = partial_dependence(
-            model, x_train, features=[idx], kind="average", grid_resolution=PDP_GRID_RESOLUTION
-        )
+        pdp = partial_dependence(model, x_train, features=[idx], kind="average", grid_resolution=PDP_GRID_RESOLUTION)
         partial_dependence_data[feat] = {
             "grid_values": pdp["grid_values"][0].tolist(),
             "predicted": pdp["average"][0].tolist(),

@@ -26,6 +26,7 @@ file of each type is newest.
 
 Needs: pip install playwright python-pptx  and once:  python -m playwright install chromium
 """
+
 import base64
 import json
 import re
@@ -49,9 +50,9 @@ def build_pages(work: Path):
     blob = json.loads((SRC / "BLOB_MAP.json").read_text(encoding="utf-8"))
 
     fontcss = f"""
-    @font-face {{ font-family: 'Libre Baskerville'; font-weight: 400; src: url({datauri(FONTS/'libre-baskerville-latin-400-normal.woff2','font/woff2')}) format('woff2'); }}
-    @font-face {{ font-family: 'Libre Baskerville'; font-weight: 700; src: url({datauri(FONTS/'libre-baskerville-latin-700-normal.woff2','font/woff2')}) format('woff2'); }}
-    @font-face {{ font-family: 'Public Sans'; font-weight: 100 900; src: url({datauri(FONTS/'public-sans-latin-wght-normal.woff2','font/woff2')}) format('woff2'); }}
+    @font-face {{ font-family: 'Libre Baskerville'; font-weight: 400; src: url({datauri(FONTS / "libre-baskerville-latin-400-normal.woff2", "font/woff2")}) format('woff2'); }}
+    @font-face {{ font-family: 'Libre Baskerville'; font-weight: 700; src: url({datauri(FONTS / "libre-baskerville-latin-700-normal.woff2", "font/woff2")}) format('woff2'); }}
+    @font-face {{ font-family: 'Public Sans'; font-weight: 100 900; src: url({datauri(FONTS / "public-sans-latin-wght-normal.woff2", "font/woff2")}) format('woff2'); }}
     """
     base = """* { margin: 0; box-sizing: border-box; }
     h1 { font-size: 96px; font-weight: 600 } h2 { font-size: 64px; font-weight: 600 } h3 { font-size: 44px; font-weight: 600 }
@@ -73,15 +74,17 @@ def build_pages(work: Path):
         t = re.search(r"<h[12][^>]*>(.*?)</h[12]>", h, re.S)
         titles.append(re.sub(r"<[^>]+>", "", t.group(1)).strip() if t else sid)
         slides.append(h)
-    
+
     title = idx["title"]
     head = f'<meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>{title}</title>'
     # 1. Print page: one section per PDF page.
     print_html = f"""<!doctype html><html><head>{head}<style>{fontcss}{base}{deck_css}
-    @page {{ size: 1920px 1080px; margin: 0; }} section {{ break-after: page; }}</style></head><body>{''.join(slides)}</body></html>"""
+    @page {{ size: 1920px 1080px; margin: 0; }} section {{ break-after: page; }}</style></head><body>{"".join(slides)}</body></html>"""
     (OUTDIR / "print.html").write_text(print_html, encoding="utf-8")
     # 2. Viewer: one file, one slide at a time, arrow keys / buttons, scaled to the window.
-    pgrules = "".join(f'#stage > section:nth-child({i}) .pg::before {{ content: "{i}"; }}' for i in range(1, len(slides) + 1))
+    pgrules = "".join(
+        f'#stage > section:nth-child({i}) .pg::before {{ content: "{i}"; }}' for i in range(1, len(slides) + 1)
+    )
     viewer = f"""<!doctype html><html lang="en"><head>{head}<meta name="viewport" content="width=device-width,initial-scale=1">
     <style>{fontcss}{base}{deck_css}
     html,body {{ background:#1F1B18; height:100%; overflow:hidden; }}
@@ -92,7 +95,7 @@ def build_pages(work: Path):
     #bar {{ position:fixed; bottom:12px; left:50%; transform:translateX(-50%); display:flex; gap:12px; align-items:center;
       font:15px/1 Arial,sans-serif; color:#D9D1C9; background:#00000099; padding:8px 14px; border-radius:999px; z-index:9; }}
     #bar button {{ font:inherit; color:inherit; background:none; border:1px solid #D9D1C9; border-radius:999px; padding:6px 12px; cursor:pointer; }}
-    </style></head><body><div id="stage">{''.join(slides)}</div>
+    </style></head><body><div id="stage">{"".join(slides)}</div>
     <div id="bar"><button id="prev" aria-label="Previous slide">&larr;</button><span id="pos"></span><button id="next" aria-label="Next slide">&rarr;</button></div>
     <script>
     const s=[...document.querySelectorAll('#stage > section')],st=document.getElementById('stage');let i=0;
@@ -109,6 +112,7 @@ def build_pages(work: Path):
 
 def render(work: Path, n: int):
     from playwright.sync_api import sync_playwright
+
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
@@ -117,14 +121,20 @@ def render(work: Path, n: int):
         page.wait_for_timeout(500)
         for i in range(n):
             page.locator("body > section").nth(i).screenshot(path=str(work / f"slide-{i + 1:02d}.png"))
-        page.pdf(path=str(OUT / f"{NAME}.pdf"), width="1920px", height="1080px", print_background=True,
-                 margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})
+        page.pdf(
+            path=str(OUT / f"{NAME}.pdf"),
+            width="1920px",
+            height="1080px",
+            print_background=True,
+            margin={"top": "0", "right": "0", "bottom": "0", "left": "0"},
+        )
         browser.close()
 
 
 def make_pptx(work: Path, titles, notes):
     from pptx import Presentation
     from pptx.util import Emu
+
     prs = Presentation()
     prs.slide_width, prs.slide_height = Emu(12192000), Emu(6858000)
     for i, (title, note) in enumerate(zip(titles, notes), start=1):
@@ -140,6 +150,7 @@ def make_pptx(work: Path, titles, notes):
 
 def main():
     import tempfile
+
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         slides, titles, notes = build_pages(work)

@@ -18,6 +18,7 @@ it writes to a git-ignored site/ folder inside the project.
 This page is the project's public face; the project has no app (Streamlit was
 removed on 2026-11-15, milestone 17).
 """
+
 from __future__ import annotations
 
 import html as htmllib
@@ -34,8 +35,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import mistune  # noqa: E402
-import numpy as np  # noqa: E402
 import nbformat  # noqa: E402
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from nbconvert import HTMLExporter  # noqa: E402
 
@@ -95,7 +96,7 @@ check_site_dir(SITE_DIR)
 NOTEBOOKS = {
     "01_the_data.ipynb": (
         "The data: what's in it, and its hidden problems",
-        "What a row is, what each column measures, blank values, zeros that mean \"not reported\", "
+        'What a row is, what each column measures, blank values, zeros that mean "not reported", '
         "impossible BMI values, and six mislabelled countries.",
     ),
     "02_cleaning_and_the_leak.ipynb": (
@@ -235,8 +236,9 @@ def read_milestones(path: Path = MILESTONES_MD) -> list:
     for line in path.read_text(encoding="utf-8").splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) == 5 and cells[0].isdigit():
-            rows.append({"n": int(cells[0]), "name": cells[1], "status": cells[2],
-                         "target": cells[3], "done": cells[4]})
+            rows.append(
+                {"n": int(cells[0]), "name": cells[1], "status": cells[2], "target": cells[3], "done": cells[4]}
+            )
     if not rows:
         raise SystemExit(f"No milestone rows found in {path}")
     return rows
@@ -262,8 +264,10 @@ def milestones_table(rows: list) -> str:
         f"<td>{htmllib.escape(r['done'])}</td></tr>"
         for r in rows
     )
-    return ('<table class="ms"><thead><tr><th>#</th><th>Milestone</th><th>Status</th><th>Done</th></tr></thead>'
-            f"<tbody>\n{body}\n</tbody></table>")
+    return (
+        '<table class="ms"><thead><tr><th>#</th><th>Milestone</th><th>Status</th><th>Done</th></tr></thead>'
+        f"<tbody>\n{body}\n</tbody></table>"
+    )
 
 
 def make_charts(diag: dict, facts: dict) -> None:
@@ -277,7 +281,9 @@ def make_charts(diag: dict, facts: dict) -> None:
     # 1. Two honest scores: random split vs unseen countries (per fold)
     fig, ax = plt.subplots(figsize=(8, 4.2))
     folds = range(1, 6)
-    ax.plot(folds, g["random"]["fold_r2"], "o-", color=WARM, lw=2.2, label="Random split (country's other years leak in)")
+    ax.plot(
+        folds, g["random"]["fold_r2"], "o-", color=WARM, lw=2.2, label="Random split (country's other years leak in)"
+    )
     ax.plot(folds, g["group"]["fold_r2"], "o-", color=GREEN, lw=2.2, label="Unseen countries (honest)")
     ax.set_ylim(0.84, 1.0)
     ax.set_xticks(list(folds))
@@ -291,7 +297,7 @@ def make_charts(diag: dict, facts: dict) -> None:
     # 2. Actual vs predicted (held-out test rows)
     r = diag["residuals"]
     fig, ax = plt.subplots(figsize=(6.2, 6))
-    ax.scatter(r["y_test"], r["y_pred"], s=14, alpha=.45, color=GREEN, edgecolors="none")
+    ax.scatter(r["y_test"], r["y_pred"], s=14, alpha=0.45, color=GREEN, edgecolors="none")
     lo, hi = min(r["y_test"]), max(r["y_test"])
     ax.plot([lo, hi], [lo, hi], "--", color=MUTED, lw=1.2)
     ax.set_xlabel("Actual life expectancy (years)")
@@ -303,8 +309,13 @@ def make_charts(diag: dict, facts: dict) -> None:
     # 3. Permutation importance
     pi = sorted(diag["permutation_importance"], key=lambda d: d["importance_mean"])[-8:]
     fig, ax = plt.subplots(figsize=(8, 4.2))
-    ax.barh([p["feature"].replace("_", " ") for p in pi], [p["importance_mean"] for p in pi],
-            xerr=[p["importance_std"] for p in pi], color=GREEN, ecolor="#999")
+    ax.barh(
+        [p["feature"].replace("_", " ") for p in pi],
+        [p["importance_mean"] for p in pi],
+        xerr=[p["importance_std"] for p in pi],
+        color=GREEN,
+        ecolor="#999",
+    )
     ax.set_xlabel("Drop in R² when the input is scrambled")
     ax.set_title("What the model leans on (permutation importance)", loc="left", fontweight="bold")
     _style(ax)
@@ -314,7 +325,13 @@ def make_charts(diag: dict, facts: dict) -> None:
     hard = sorted(g["per_group_error"], key=lambda d: -d["mean_abs_error"])[:10][::-1]
     fig, ax = plt.subplots(figsize=(8, 4.6))
     ax.barh([h["group"] for h in hard], [h["mean_abs_error"] for h in hard], color=WARM)
-    ax.axvline(g["median_group_error"], color=MUTED, ls="--", lw=1.2, label=f"Median country: {g['median_group_error']:.1f} yrs")
+    ax.axvline(
+        g["median_group_error"],
+        color=MUTED,
+        ls="--",
+        lw=1.2,
+        label=f"Median country: {g['median_group_error']:.1f} yrs",
+    )
     ax.legend(frameon=False, loc="lower right", labelcolor=INK)
     ax.set_xlabel("Average miss when the country is held out (years)")
     ax.set_title("The ten hardest countries to predict", loc="left", fontweight="bold")
@@ -328,7 +345,7 @@ def make_charts(diag: dict, facts: dict) -> None:
     fig, ax = plt.subplots(figsize=(8, 3.4))
     ax.barh(names, vals, color=[GREEN if "deployed" in n else "#9fb8aa" for n in names])
     for i, v in enumerate(vals):
-        ax.text(v + .004, i, f"{v:.3f}", va="center", color=INK, fontsize=10)
+        ax.text(v + 0.004, i, f"{v:.3f}", va="center", color=INK, fontsize=10)
     ax.set_xlim(0.7, 0.96)
     ax.set_xlabel("R² on unseen countries")
     ax.set_title("Four algorithms, same unseen countries", loc="left", fontweight="bold")
@@ -403,7 +420,11 @@ def export_notebooks() -> str:
         html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + BACK_BAR, html, count=1)
         html = html.replace("<head>", "<head>" + NOINDEX + BACKBAR_CSS, 1)
         # Let the shared bar run edge to edge: move the notebook template's page margin onto its content
-        html = html.replace("</head>", "<style>body.jp-Notebook{margin:0;padding:0}body.jp-Notebook>main{padding:10px 18px}</style></head>", 1)
+        html = html.replace(
+            "</head>",
+            "<style>body.jp-Notebook{margin:0;padding:0}body.jp-Notebook>main{padding:10px 18px}</style></head>",
+            1,
+        )
         (out / (Path(fname).stem + ".html")).write_text(html, encoding="utf-8")
         items.append(
             f'  <li><a href="notebooks/{Path(fname).stem}.html"><span class="num">{i}</span>'
@@ -426,10 +447,12 @@ def _first_slide_text(path: Path) -> str:
     file in presentation/ really is this project's deck."""
     import re
     import zipfile
+
     suffix = path.suffix.lower()
     try:
         if suffix == ".pdf":
             import pymupdf
+
             with pymupdf.open(path) as doc:
                 return doc[0].get_text().lower() if len(doc) else ""
         if suffix == ".pptx":
@@ -454,8 +477,11 @@ def _presentation_source(name: str):
     if suffix == ".zip":  # made by slides_from_pdf, always under the exact name
         exact = PRESENTATION_DIR / name
         return exact if exact.exists() else None
-    candidates = sorted((f for f in PRESENTATION_DIR.glob("*") if f.is_file() and f.suffix.lower() == suffix),
-                        key=lambda f: f.stat().st_mtime, reverse=True)
+    candidates = sorted(
+        (f for f in PRESENTATION_DIR.glob("*") if f.is_file() and f.suffix.lower() == suffix),
+        key=lambda f: f.stat().st_mtime,
+        reverse=True,
+    )
     for f in candidates:
         text = " ".join(_first_slide_text(f).replace("\u2019", "'").split())
         if DECK_TITLE in text:
@@ -475,11 +501,16 @@ def slides_from_pdf() -> None:
     if pdf is None or (zip_path.exists() and zip_path.stat().st_mtime >= pdf.stat().st_mtime):
         return
     import zipfile
+
     import pymupdf
+
     with pymupdf.open(pdf) as doc, zipfile.ZipFile(zip_path, "w", zipfile.ZIP_STORED) as z:
         for i, page in enumerate(doc, start=1):
             zoom = SLIDE_WIDTH / page.rect.width
-            z.writestr(f"life-expectancy-story-slide-{i:02d}.png", page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("png"))
+            z.writestr(
+                f"life-expectancy-story-slide-{i:02d}.png",
+                page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("png"),
+            )
             if i == 1:
                 thumb = 800 / page.rect.width
                 page.get_pixmap(matrix=pymupdf.Matrix(thumb, thumb)).save(PRESENTATION_DIR / "cover.png")
@@ -515,17 +546,32 @@ def presentation_html() -> str:
     n_slides = 16
     if "life-expectancy-story-slides.zip" in found:
         import zipfile
+
         with zipfile.ZipFile(PRESENTATION_DIR / "life-expectancy-story-slides.zip") as z:
             n_slides = sum(n.lower().endswith(".png") for n in z.namelist()) or n_slides
-    view = ("presentation/life-expectancy-story.html" if "life-expectancy-story.html" in found
-            else "presentation/life-expectancy-story.pdf" if "life-expectancy-story.pdf" in found else "")
-    thumb = (f'<a class="deck-thumb" href="{view or cover}"><img src="{cover}" '
-             f'alt="Cover slide: Can you predict how long people live?"><span>{n_slides} slides</span></a>') if cover else ""
-    view_btn = f'<a class="btn primary" href="{view}" target="_blank" rel="noopener">View the presentation</a>' if view else ""
+    view = (
+        "presentation/life-expectancy-story.html"
+        if "life-expectancy-story.html" in found
+        else "presentation/life-expectancy-story.pdf"
+        if "life-expectancy-story.pdf" in found
+        else ""
+    )
+    thumb = (
+        (
+            f'<a class="deck-thumb" href="{view or cover}"><img src="{cover}" '
+            f'alt="Cover slide: Can you predict how long people live?"><span>{n_slides} slides</span></a>'
+        )
+        if cover
+        else ""
+    )
+    view_btn = (
+        f'<a class="btn primary" href="{view}" target="_blank" rel="noopener">View the presentation</a>' if view else ""
+    )
     tiles = "\n".join(
         f'<a class="dl" href="presentation/{f}" download><span class="ext">{f.rsplit(".", 1)[1].upper()}</span>'
-        f'<span><b>{label}</b><small>{note} · {_size(sources[f])}</small></span></a>'
-        for f, (label, note) in found.items())
+        f"<span><b>{label}</b><small>{note} · {_size(sources[f])}</small></span></a>"
+        for f, (label, note) in found.items()
+    )
     return f"""<h2 id="presentation">The story, as a presentation</h2>
 <div class="deck">
   {thumb}
@@ -541,7 +587,7 @@ def presentation_html() -> str:
 </div>"""
 
 
-def _doc_link(m: "re.Match") -> str:
+def _doc_link(m: re.Match) -> str:
     """A link from one document to another: published documents go to their page here;
     the rest (task list, security, guides) go to the file on GitHub, so no link breaks."""
     name, anchor = m.group(1), m.group(2) or ""
@@ -654,9 +700,13 @@ def main() -> None:
     # Safety check: every generated page must carry the shared back bar.
     pages = [SITE_DIR / "index.html", *(SITE_DIR / "notebooks").glob("*.html"), *(SITE_DIR / "docs").glob("*.html")]
     # (presentation/*.html is the exported deck itself, which carries no back bar; it is not a page of the site)
-    missing = [str(f) for f in pages if "sx-backbar" not in f.read_text(encoding="utf-8")
-               or "/scott/backbar.css" not in f.read_text(encoding="utf-8")
-               or "/scott/favicon-32.png" not in f.read_text(encoding="utf-8")]
+    missing = [
+        str(f)
+        for f in pages
+        if "sx-backbar" not in f.read_text(encoding="utf-8")
+        or "/scott/backbar.css" not in f.read_text(encoding="utf-8")
+        or "/scott/favicon-32.png" not in f.read_text(encoding="utf-8")
+    ]
     if missing:
         raise SystemExit("Back bar or favicons missing from: " + ", ".join(missing))
     print(f"Site written to {SITE_DIR} ({len(pages)} pages, back bar and favicons verified)")
