@@ -12,4 +12,4 @@ artifact is ever lost; the artifact is otherwise the working copy.
 **Keep it in step.** Whenever the deck changes, copy its current files here (ask
 Claude to do it as part of the change) before exporting.
 
-**Rebuilding the deck** is in `docs/DISASTER_RECOVERY.md`, section "Presentation".
+**Rebuilding the deck** is in `docs/Disaster-Recovery.md`, section "Presentation".

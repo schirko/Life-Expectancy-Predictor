@@ -30,7 +30,7 @@ graduate data-science coursework. It became a portfolio piece that shows honest 
 | A reviewer can follow the reasoning without running code | Eight explanatory notebooks, each step laid out as "what we are looking for / how to read it / what it means / what's next" | Done (milestone 23) |
 | Every published number is reproducible | Automated tests compare saved results with the documents; a clean clone passes | 57 tests (2026-12-28); a clean clone passes 45 and skips 1 (local-only data) |
 | The story can be told in an interview | A 17-slide deck with speaker notes, downloadable as PDF, PowerPoint and HTML | Done (milestone 24) |
-| The whole thing can be rebuilt | [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md), kept current by a test | Done (milestone 26) |
+| The whole thing can be rebuilt | [Disaster-Recovery.md](Disaster-Recovery.md), kept current by a test | Done (milestone 26) |
 
 There is no launch and there are no users to count. The 3/6/12-month measures that business
 projects use don't apply. The yardstick is whether a reviewer finds the results honest and clear.
@@ -81,7 +81,7 @@ This project's difference is the **honest test**:
 
 - The schirko.com portfolio project keeps serving `scott/life-expectancy/` and owns the card that
   links to it.
-- The WHO dataset stays as committed; its checksum is in DISASTER_RECOVERY.md.
+- The WHO dataset stays as committed; its checksum is in Disaster-Recovery.md.
 - Owner: decisions in Enhancements-and-Bugs (E3, E6).
 
 ## 8. Brand

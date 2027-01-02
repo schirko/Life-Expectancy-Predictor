@@ -261,7 +261,7 @@ people live", makes the slide images and cover from the PDF, and publishes them.
 - The **Claude Doc** ("Life Expectancy Predictor: Project Documentation") mirrors
   `DOCUMENTATION.md` and the Findings in two tabs. If it is lost, ask Claude to create a
   new doc from `docs/DOCUMENTATION.md` and `docs/FINDINGS.md`.
-- This file, `docs/DISASTER_RECOVERY.md`.
+- This file, `docs/Disaster-Recovery.md`.
 - The IntelliDec standard documents (added 2026-12-22), all in `docs/`:
   - Project-Brief.md
   - Beginning-End-Development-Guide.md
@@ -331,6 +331,7 @@ Aim for one a quarter (Training-Guide.md, Upkeep).
 
 | Date | Milestone | Change |
 |---|---|---|
+| 2027-01-01 | 27 | Renamed from `DISASTER_RECOVERY.md` to the standard's name, `Disaster-Recovery.md` (IntelliDec Desk's letter of 2027-01-01), with `git mv` so its history follows; every link and the test updated. No settings, addresses or services changed |
 | 2026-12-23 | 27 | Instructions v15: out-of-scope note now links to Shared-Infrastructure-Recovery.md; no settings, addresses or services changed |
 | 2026-12-22 | 27 | Page fonts now self-hosted from `site_build/fonts/` (no Google Fonts); notebook pages carry no outside scripts; emergency plan (section 11) and restore tests (section 12) added; the new standard documents listed in section 9; the owner referred to by role |
 | 2026-12-19 | 26 | `site_build/export_deck.py` makes the presentation exports from the deck source; fonts bundled; build removes stale presentation files |

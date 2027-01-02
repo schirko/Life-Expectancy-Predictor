@@ -3,7 +3,7 @@
 *Written 2026-12-22.* This guide covers day-to-day running from a known-good setup: the project
 folder already exists with its venv and `.env`. For a new PC, see
 [Fallback-Guide.md](Fallback-Guide.md). To rebuild everything, see
-[DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
+[Disaster-Recovery.md](Disaster-Recovery.md).
 
 "Training" here means training people to run the project, though step 2 also trains the model.
 
@@ -34,7 +34,7 @@ python -m analysis.outside_data_check
 ```
 
 - `train_model.py` writes `model/` and `data/clean_data.csv`. `tune_hyperparameters.py` is the slow one (about 1–3 minutes).
-- The order matters. DISASTER_RECOVERY.md section 5 lists the expected headline numbers.
+- The order matters. Disaster-Recovery.md section 5 lists the expected headline numbers.
 - `analysis.external_data` needs the local EM-DAT file in `data\external\`.
 
 ## 3. Run the tests
@@ -97,7 +97,7 @@ Before each push, go through the checklist in [Security.md](Security.md#checklis
 |---|---|
 | Build stops with "portfolio root" | `.env` points at `scott\` instead of `scott\life-expectancy`. Fix `SITE_DIR`. |
 | A test about EM-DAT or outside data is skipped | The local-only table is missing: run `python -m analysis.external_data` (needs the EM-DAT file). |
-| `test_disaster_recovery` fails | A new script or notebook isn't named in DISASTER_RECOVERY.md, or its milestone line is behind the build log. Update the guide. |
+| `test_disaster_recovery` fails | A new script or notebook isn't named in Disaster-Recovery.md, or its milestone line is behind the build log. Update the guide. |
 | `export_deck` says Chromium is missing | `python -m playwright install chromium` once. |
 | The page shows old files after a push | Wait for Coolify's deploy, then hard-refresh (Ctrl+F5). |
 
@@ -111,7 +111,7 @@ Each item done is logged in the change log of
 | Monthly | Coding-baseline routine | `python -m pip_audit -r requirements-lock.txt`, `python -m pip_audit -r requirements-dev.txt` (the tools are checked too, standard 15), then `python baseline\rerun_notebooks.py` (re-runs every notebook into a temporary folder; the committed notebooks don't change). Each problem becomes a task; log the run in the Development Guide's change log. |
 | Monthly | Dependency updates | Fix or record each finding (E4). `pip list --outdated` shows what can be raised. Raise versions on purpose, run the tests, and refresh `requirements-lock.txt` with `pip freeze`. |
 | Monthly | Backups | Check that the owner's local backup holds the project folder, including the local-only EM-DAT file and `notes/`. |
-| Quarterly | Restore test | Fresh clone into a temporary folder, new venv, `pip install -r requirements-lock.txt`, `python -m pytest`. Log it in DISASTER_RECOVERY.md "Restore tests". |
+| Quarterly | Restore test | Fresh clone into a temporary folder, new venv, `pip install -r requirements-lock.txt`, `python -m pytest`. Log it in Disaster-Recovery.md "Restore tests". |
 | Quarterly | Link check | Open the live page; click the notebooks, documents, the GitHub link and each presentation download. |
 | Quarterly | Git-history secret scan | The two `git log -G` searches in the IntelliDec security checklist ("How to check from here"). Record the date in Security.md (S35). |
 | Yearly | Goals review | Re-read [Project-Brief.md](Project-Brief.md). Is the page still accurate, and is anything worth adding (E7)? |

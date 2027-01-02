@@ -97,7 +97,7 @@ The project has **no secrets**.
 | A secret is suspected leaked | Not applicable today (no secrets). If one is ever added: rotate it at the service first, then remove it from the files. |
 | A licence complaint (for example EM-DAT) | Remove the file from the published repository at once. Purge it from history if asked (E6). Reply to the data owner. |
 | Contacts | The data owners: EM-DAT (CRED, UCLouvain) and UCDP (Uppsala University). Hosting and registrar contacts are in the shared server document. |
-| Rebuilding everything | [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) |
+| Rebuilding everything | [Disaster-Recovery.md](Disaster-Recovery.md) |
 
 ## Checklist before each push
 
@@ -167,7 +167,7 @@ produces saved results that the page shows. Claude was used only as a developmen
 | S11 | No cross-site scripting | Site | Partly | The page has no inputs and shows no visitor-supplied text. All text comes from the project's own files, built on the PC. The main page and notebook pages carry **no scripts at all** (2026-12-22; see Controls: No outside scripts or fonts). One page still has an inline script that a strict policy would block. Moving it out is this project's job. | E2 |
 | S12 | CSRF protection | Accounts | Doesn't apply | No forms, no sign-in | |
 | S13 | Safe file uploads | Uploads | Doesn't apply | No uploads | |
-| S14 | Outbound requests are fenced (SSRF) | All that fetch URLs | Doesn't apply | No code fetches URLs. Outside data was downloaded by hand once; it is listed in DISASTER_RECOVERY.md section 3. Checked by searching the code for `requests`, `urllib` and `http` (2026-12-22). | |
+| S14 | Outbound requests are fenced (SSRF) | All that fetch URLs | Doesn't apply | No code fetches URLs. Outside data was downloaded by hand once; it is listed in Disaster-Recovery.md section 3. Checked by searching the code for `requests`, `urllib` and `http` (2026-12-22). | |
 | S15 | No open redirects | Site | Doesn't apply | Static pages; no redirect or `next` parameters | |
 | S16 | CORS is narrow | Site, Server | Shared (project: schirko.com) | See the Hosted by line; the pages make no cross-origin requests | |
 | S17 | Errors fail safe | All with code | Done | The build stops at the first error before anything is pushed. It refuses to write outside its own folder (Controls: Writes only its own folder). Nothing is published until the owner commits after the tests pass. The page has no server-side errors to show. 2026-12-22 | |
@@ -202,10 +202,10 @@ produces saved results that the page shows. Claude was used only as a developmen
 |---|---|---|---|---|---|
 | S32 | Malware and file integrity | Site, Server | Shared (project: schirko.com) | The site is rebuilt from git on every deploy. This project's files reach it only through git commits. | |
 | S33 | Security logging and alerts | Accounts, Server | Shared (project: schirko.com) | No accounts; the server's logs are the host's | |
-| S34 | Backups tested | All with data | Done | All the data is public or can be downloaded again; the project's restore test is a rebuild in two parts. **(1)** Fresh clone: the full test suite in Claude's workspace, 45 passed and 1 skipped (the local-only EM-DAT table), on 2026-12-19 and again on 2026-12-22. **(2)** The owner's PC: the full suite, 46 passed, 2026-12-19; the data checksums are verified by `tests/test_disaster_recovery.py`. Steps are in DISASTER_RECOVERY.md (Restore tests). The owner also keeps local backups. | |
+| S34 | Backups tested | All with data | Done | All the data is public or can be downloaded again; the project's restore test is a rebuild in two parts. **(1)** Fresh clone: the full test suite in Claude's workspace, 45 passed and 1 skipped (the local-only EM-DAT table), on 2026-12-19 and again on 2026-12-22. **(2)** The owner's PC: the full suite, 46 passed, 2026-12-19; the data checksums are verified by `tests/test_disaster_recovery.py`. Steps are in Disaster-Recovery.md (Restore tests). The owner also keeps local backups. | |
 | S35 | Secrets managed | All | Done | No secrets exist (see Secrets). `.env` is git-ignored and holds only a folder path. gitleaks full-history scan, 47 commits, 2026-12-28: no leaks found (one Word lock file unreadable; see Controls: History scan). Earlier, history scan of all 40 commits with both checklist patterns, 2026-12-22: no matches. The code calls no service with a key. | |
 | S36 | Security testing | Site, Accounts | Done | This project's own pages were reviewed on 2026-12-22. Every script and outside reference in the built pages was listed: the outside ones were removed, and one inline script remains (E2). A headless browser run showed 0 outside requests. The code was checked against the OWASP items that apply (no input, no URLs fetched, no secrets). Header, TLS and scanner checks of the live site belong to schirko.com. | |
-| S37 | Incident plan | Site, Accounts | Done | See the Incident plan section above, and DISASTER_RECOVERY.md "Emergency plan" (2026-12-22) | |
+| S37 | Incident plan | Site, Accounts | Done | See the Incident plan section above, and Disaster-Recovery.md "Emergency plan" (2026-12-22) | |
 | S48 | Uptime and health monitoring | Site, Server | Shared (project: schirko.com) | See the Hosted by line | |
 
 ### G. Privacy and personal data
@@ -226,7 +226,7 @@ produces saved results that the page shows. Claude was used only as a developmen
 | S44 | What goes into and comes out of AI services is controlled | AI | Doesn't apply | The project calls no AI service | |
 | S49 | A person approves high-impact actions | AI | Doesn't apply | No agent; the model takes no actions | |
 | S50 | AI supply chain | AI | Done | See S21. The model is trained here from scratch with scikit-learn, pinned in `requirements-lock.txt` and scanned (S21). No pretrained models, adapters, plugins or Ollama models are used. 2026-12-22 | |
-| S51 | Training and retrieval data can be trusted (poisoning) | AI | Done | Every source is recorded with its origin, licence and SHA-256 checksum in DISASTER_RECOVERY.md section 3: WHO (Kaggle), UCDP v26.1 and EM-DAT. `tests/test_disaster_recovery.py` fails if the committed data changes. Only the project changes the data. Cleaning rules are in `config/who_life_expectancy.yaml`. 2026-12-22 | |
+| S51 | Training and retrieval data can be trusted (poisoning) | AI | Done | Every source is recorded with its origin, licence and SHA-256 checksum in Disaster-Recovery.md section 3: WHO (Kaggle), UCDP v26.1 and EM-DAT. `tests/test_disaster_recovery.py` fails if the committed data changes. Only the project changes the data. Cleaning rules are in `config/who_life_expectancy.yaml`. 2026-12-22 | |
 | S52 | Hidden context is assumed public | AI | Doesn't apply | No prompts or tool descriptions | |
 | S53 | Local servers aren't exposed | AI, Local | Shared (PC) | The project starts no server of its own: no Streamlit since milestone 17, and no Flask or Ollama. Notebooks run in PyCharm's own Jupyter server, a PC tool recorded once for the PC. | |
 
@@ -235,7 +235,7 @@ produces saved results that the page shows. Claude was used only as a developmen
 | ID | Check | Applies to | Status | Evidence | Task |
 |---|---|---|---|---|---|
 | S45 | Before each push | All | Done | See the Checklist before each push above, with the secret-pattern line (added 2026-12-22) | |
-| S46 | Repository settings | All | Partly | The repository is public on purpose (a portfolio piece, linked from the page), so GitHub's secret scanning covers it. A local history scan is also recorded (S35, 2026-12-22). There are no deploy keys; the portfolio deploys from its own repository. Not yet confirmed: whether Dependabot alerts are on. Claude cannot see repository settings from here. | E3 |
+| S46 | Repository settings | All | Done | The repository is public on purpose (a portfolio piece, linked from the page), so GitHub's secret scanning covers it. A local history scan is also recorded (S35, 2026-12-22). There are no deploy keys; the portfolio deploys from its own repository. Dependabot alerts are on: GitHub's reply to the push of `c4d1687` (2027-01-01) reported "2 vulnerabilities (2 moderate)" on the default branch, a message it sends only when alerts are on. The count matches the two advisories pip-audit found that day (S21, E4). | |
 | S47 | The PC | All (Shared) | Shared (PC) | Recorded once in IntelliDec Desk's Security.md | |
 
 <!-- SECURITY CHECKLIST SECTION: to this line -->

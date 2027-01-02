@@ -30,7 +30,7 @@ model has never seen.
 - [Learning-Guide.md](Learning-Guide.md): understanding the project, and the rules for working on it.
 - [Training-Guide.md](Training-Guide.md): running it day to day.
 - [Fallback-Guide.md](Fallback-Guide.md): a new PC.
-- [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md): rebuilding everything.
+- [Disaster-Recovery.md](Disaster-Recovery.md): rebuilding everything.
 - [credits.csv](credits.csv): outside assets.
 - `presentation/README.md`: the deck.
 
@@ -53,7 +53,7 @@ model has never seen.
 ### Data sources
 
 Standard 3.3 (Docs standard 12, moved into this section and given the standard's columns on 2026-12-28).
-Checksums are in [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) section 3.
+Checksums are in [Disaster-Recovery.md](Disaster-Recovery.md) section 3.
 
 | Dataset | Source (link) | Terms or licence | Downloaded | Used for |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@ Steps from 2026-12-22 on are recorded below and in the change log.
    - Learning-Guide
    - credits.csv
 
-   DISASTER_RECOVERY.md gained "Emergency plan" and "Restore tests" sections. The owner's name was
+   Disaster-Recovery.md gained "Emergency plan" and "Restore tests" sections. The owner's name was
    replaced with "the owner" in every document, the README and code comments (rule 13). The
    "Still open" items moved to Enhancements-and-Bugs.
 
@@ -191,6 +191,8 @@ checked.
 
 | Date | What changed | How it was checked |
 |---|---|---|
+| 2027-01-01 | `docs/DISASTER_RECOVERY.md` renamed to `docs/Disaster-Recovery.md` (the standard's name, which the Desk and the code reviews look for), at the Desk's request, with `git mv`. Every mention updated in the documents, README, `.gitignore`, `requirements-lock.txt`, the deck source README and `tests/test_disaster_recovery.py`; the saved 2026-12-25 code review keeps the old name because it is an exact copy of what the Desk sent. Learning Guide rule 6 now names the new file. | Full test suite (the DR test reads the new path); `git grep DISASTER_RECOVERY` finds only the saved review |
+| 2027-01-01 | E3 closed and security checklist S46 now Done: Dependabot alerts are on for the repository. | GitHub's reply to the push of `c4d1687` reported 2 moderate vulnerabilities on the default branch, the same count as the two advisories pip-audit found that day |
 | 2027-01-01 | Instructions v18 and docs standard 15 adopted (Step 28): versions recorded (standard partial, E26), Learning Guide rules 10 and 13, Training Guide monthly audit of `requirements-dev.txt`, Technical-Design template 5, E26 retargeted, E28–E32 Desk items. Monthly routine, first part: `pip-audit` on both files found one new advisory with no fix, in a function nothing calls (S21, E4). The notebook re-run waits for E26. | 56 passed, 1 skipped (workspace); pip-audit; Ruff Markdown check; documents re-read |
 | 2026-12-28 | Baseline committed (`a299b8e`; the hooks stopped the first try on 4 old findings in `train_model.py`, fixed). Full-history secret scan with gitleaks recorded in Security.md; `~$*` Office lock files git-ignored after the scan found one from 2026-09-20. | `gitleaks git --redact` on the owner's PC: 47 commits, no leaks found; hooks passed on commit and the tests on push |
 | 2026-12-28 | Coding baseline adopted (instructions v17, Docs standard 14), in two commits: `c12707b`, the Ruff rules in `pyproject.toml` and a one-time Ruff fix and format of 24 files with no behaviour change; then the pre-commit hooks (`.pre-commit-config.yaml`, calling `venv/` not `.venv/`), the three `baseline/` scripts, pinned tools in `requirements-dev.txt`, and the seed, tree count and test share saved in `metadata.json` (with a test). 17 Ruff findings left in old code (E27). The deck now says "More than 50 automated tests" so adding a test no longer forces a re-export. Docs: Technical-Design template 4, the Data sources table moved into Tech stack with the standard's columns, README links the Development Guide, Training Guide monthly routine, Fallback Guide hook setup, Security before-push check. | Full suite 56 passed, 1 skipped (Claude's workspace); `ruff check` on new and changed code clean; `ruff format --check` clean; all nine notebooks pass `check_notebooks_ran.py`; the owner's first hook run is logged when it happens |
@@ -203,5 +205,5 @@ checked.
 | 2026-12-24 | Technical-Design.md written (Desk pilot, template version 1), matching code at `2617fa0`: architecture diagram, data model, interfaces, 15 business rules each tied to its code and test, decisions, quality, known gaps. Three rules have no direct test (E14–E16); the saved forest needing clipped inputs logged as E17. | Each claim checked against the code; `train_model.py` re-run in a scratch copy (37 s, R² 0.9603 / 0.901 reproduced); tests 45 passed, 1 skipped |
 | 2026-12-24 | Fonts and notebook-script fix published (Schirko push) | Live page checked in a browser: Google Fonts gone, the font files return 200, the notebook page has 0 scripts, 0 outside requests |
 | 2026-12-24 | The Desk's answers applied: E8, E9 and E11 closed (adopted in checklist version 3); Security.md gets the "Adds for schirko.com's S40: none" line and S50 "See S21"; deck charts stay in docs\presentation_charts\ | Documents re-read; tests run |
-| 2026-12-23 | Instructions v15 applied: Site-Milestones "Instructions: 15"; E5 and E10 closed (name allowed on schirko.com/scott); Security, Project Brief and Learning Guide updated to match; DISASTER_RECOVERY.md links Shared-Infrastructure-Recovery.md; git-command rule now starts with `cd`. Security checklist reply sent to the Desk. | Full test suite (DR test checks the milestone line); documents re-read |
-| 2026-12-22 | Security checklist v3 filled in (Security.md). Fonts self-hosted; notebook pages carry no scripts; document links fixed. Docs standard v11 adopted (new documents listed in Step 27). Owner's name replaced by role in documents and comments. DISASTER_RECOVERY.md: emergency plan and restore tests added, milestone 27. | 45 passed and 1 skipped (workspace); headless-browser check of the built pages; history secret scan; pip-audit |
+| 2026-12-23 | Instructions v15 applied: Site-Milestones "Instructions: 15"; E5 and E10 closed (name allowed on schirko.com/scott); Security, Project Brief and Learning Guide updated to match; Disaster-Recovery.md links Shared-Infrastructure-Recovery.md; git-command rule now starts with `cd`. Security checklist reply sent to the Desk. | Full test suite (DR test checks the milestone line); documents re-read |
+| 2026-12-22 | Security checklist v3 filled in (Security.md). Fonts self-hosted; notebook pages carry no scripts; document links fixed. Docs standard v11 adopted (new documents listed in Step 27). Owner's name replaced by role in documents and comments. Disaster-Recovery.md: emergency plan and restore tests added, milestone 27. | 45 passed and 1 skipped (workspace); headless-browser check of the built pages; history secret scan; pip-audit |

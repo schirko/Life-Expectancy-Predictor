@@ -66,19 +66,19 @@ There is no database. Everything is files in the project folder.
 
 | Table or file | Key fields | Size | Holds personal data? | Where it lives | Backed up by |
 |---|---|---|---|---|---|
-| `data/Life_Expectancy_WHO_Data.csv` | Country, Year, Status, Life expectancy, 18 indicators | 2,928 rows, 0.3 MB | No (country-level statistics) | git | git; SHA-256 in DISASTER_RECOVERY.md section 3 |
+| `data/Life_Expectancy_WHO_Data.csv` | Country, Year, Status, Life expectancy, 18 indicators | 2,928 rows, 0.3 MB | No (country-level statistics) | git | git; SHA-256 in Disaster-Recovery.md section 3 |
 | `data/clean_data.csv` | Same keys, cleaned and gap-filled | 2,928 rows, 0.3 MB | No | git | Rebuilt by `train_model.py` |
-| `data/external/BattleDeaths_v26_1_conf.csv` | UCDP conflict deaths by country-year | 1,650 rows, 0.3 MB | No | git (CC BY 4.0) | git; checksum in DISASTER_RECOVERY.md |
+| `data/external/BattleDeaths_v26_1_conf.csv` | UCDP conflict deaths by country-year | 1,650 rows, 0.3 MB | No | git (CC BY 4.0) | git; checksum in Disaster-Recovery.md |
 | `data/external/emdat_epidemics_2000_2015.xlsx` and `outside_data_by_country_year.csv` | EM-DAT epidemic events, and the joined outside-data table | Small; not measured here (local only) | No | **Local only, git-ignored** (redistribution not allowed) | The owner's local backup; can be downloaded again |
 | `model/metadata.json` | Scores, predictors, training clip limits | 5 KB | No | git | Rebuilt by `train_model.py` |
 | `model/diagnostics.json` | Cross-validation results, per-country errors, showdown, importance, partial dependence, missingness | 72 KB | No | git | Rebuilt by `train_model.py` |
-| `model/{leak_check,fairness_check,interval_calibration,shrinkage_check,outside_data_check,tuning_results}.json` | One result file per analysis | 1–29 KB each | No | git | Rebuilt by its script (order in DISASTER_RECOVERY.md section 5) |
+| `model/{leak_check,fairness_check,interval_calibration,shrinkage_check,outside_data_check,tuning_results}.json` | One result file per analysis | 1–29 KB each | No | git | Rebuilt by its script (order in Disaster-Recovery.md section 5) |
 | `model/rf_model.joblib` | The trained forest (200 trees). It expects **already-clipped** inputs (gap E17). | 40 MB | No | git | Rebuilt by `train_model.py` |
 | `notebooks/oof_predictions.csv` | Out-of-fold predictions for notebooks 05–06 | 2,928 rows, 0.1 MB | No | git | Rebuilt by notebook 03 |
 
 Sizes measured in Claude's workspace on 2026-12-25 at commit `4bb269c`.
 
-Backup and rebuild steps: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
+Backup and rebuild steps: [Disaster-Recovery.md](Disaster-Recovery.md).
 
 ## 4. Interfaces
 

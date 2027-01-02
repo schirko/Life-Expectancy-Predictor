@@ -72,7 +72,7 @@ by hand. Change the data or a script, re-run, rebuild, and every number follows.
   2. [DOCUMENTATION.md](DOCUMENTATION.md) for the method and the build log.
   3. [Enhancements-and-Bugs.md](Enhancements-and-Bugs.md) for what's open.
 - **Running it:** [Training-Guide.md](Training-Guide.md). A new PC: [Fallback-Guide.md](Fallback-Guide.md).
-  Everything lost: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
+  Everything lost: [Disaster-Recovery.md](Disaster-Recovery.md).
 - **The presentation** is built from `presentation/deck_source/` by `site_build/export_deck.py`.
   A Claude Slides artifact also exists; see `presentation/README.md`.
 - **The Claude Doc** "Life Expectancy Predictor: Project Documentation" mirrors DOCUMENTATION.md
@@ -104,7 +104,7 @@ One line each, with why. This is the one place they live.
 4. **EM-DAT files never go in git.** *Why:* EM-DAT's terms forbid redistribution; `.gitignore`
    and a test enforce it.
 5. **Keep `notes/` out of commits.** *Why:* they are the owner's private notes.
-6. **Every milestone updates `docs/DISASTER_RECOVERY.md` and bumps its "Last reviewed at
+6. **Every milestone updates `docs/Disaster-Recovery.md` and bumps its "Last reviewed at
    milestone" line.** *Why:* the rebuild guide must match the project; a test checks it against
    the build log.
 7. **Any change to the deck is copied into `presentation/deck_source/` before exporting.**

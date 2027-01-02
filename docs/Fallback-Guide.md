@@ -2,7 +2,7 @@
 
 *Written 2026-12-22.* This guide takes you from a new PC to a running project: code, local setup,
 tests and the page build. Everything outside the PC is in
-[DISASTER_RECOVERY.md](DISASTER_RECOVERY.md): where the data comes from (with checksums), the
+[Disaster-Recovery.md](Disaster-Recovery.md): where the data comes from (with checksums), the
 expected numbers, the presentation and the hosting boundary. The server itself belongs to the
 schirko.com portfolio project and the shared server document.
 
@@ -39,7 +39,7 @@ python -m pre_commit install
   `B:\Development\Python\Schirko\scott\life-expectancy`. It is not a secret, but `.env` stays out of
   git. There are no keys or passwords to set.
 - **Local-only data.** Restore `data\external\emdat_epidemics_2000_2015.xlsx` from the backup, or
-  download it again (DISASTER_RECOVERY.md section 3). Then run `python -m analysis.external_data`.
+  download it again (Disaster-Recovery.md section 3). Then run `python -m analysis.external_data`.
 - **PyCharm.** Open the folder, then Settings → Project → Python Interpreter → Add → Existing →
   `venv\Scripts\python.exe`.
 - **The portfolio repository** (`Schirko`, cloned into `B:\Development\Python\Schirko`) is needed
@@ -73,7 +73,7 @@ any future move:
 5. **This project's documents** that name the path:
    - this file;
    - Training-Guide.md;
-   - DISASTER_RECOVERY.md section 2;
+   - Disaster-Recovery.md section 2;
    - the Development Guide's Overview;
    - `.env.example`.
 6. Run the tests and the page build to confirm.

@@ -87,7 +87,7 @@ python -m pytest
 
 ## Rebuilding from scratch
 
-`docs/DISASTER_RECOVERY.md` has everything needed to recreate the project, its
+`docs/Disaster-Recovery.md` has everything needed to recreate the project, its
 results, its page, its presentation and its documentation from nothing: where each
 piece lives, data sources with checksums, exact package versions
 (`requirements-lock.txt`), the order to regenerate every result with the numbers to

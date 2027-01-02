@@ -1,5 +1,5 @@
 # Exact package versions from the owner's working venv (Python 3.14.7, Windows), 2026-11-28.
-# Used by docs/DISASTER_RECOVERY.md to rebuild an identical environment:
+# Used by docs/Disaster-Recovery.md to rebuild an identical environment:
 #     pip install -r requirements-lock.txt
 # requirements.txt / requirements-dev.txt stay as the loose, minimum-version lists
 # (CI uses those on Python 3.12). Refresh this file after upgrading packages:
