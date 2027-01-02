@@ -16,3 +16,6 @@ data/external/outside_data_by_country_year.csv
 # Editor and test caches
 .idea/
 .pytest_cache/
+
+# Office lock files (they hold the name of whoever has the document open)
+~$*

@@ -115,12 +115,17 @@ One line each, with why. This is the one place they live.
    to read it / What it means / What's next and why". *Why:* the owner and employers read them.
 10. **Refer to people by role ("the owner"), never by name, in documents and code.** *Why:* standard
     rule 13. The exception: the project page and deck are on the employer portfolio
-    (schirko.com/scott), which may name the owner (instructions v15).
+    (schirko.com/scott), which may show the owner's name and photo, never his personal email
+    (instructions v18, docs standard 15).
 11. **Never put a secret in code, documents or git.** The project has none today; keep it so.
     *Why:* the repository is public.
 12. **Give git and PowerShell commands as one or two copy-paste blocks per step, starting with
     `cd` into the project folder and then the venv activation.** The owner runs them himself. *Why:* the owner's working preference.
-13. **Ask before using helper agents.** *Why:* the owner watches usage.
+13. **Use helper agents when they help, and say in a line what each one does.** Prefer the free local
+    models for bulk work; decisions, hard-to-undo changes and anything that reaches outside the PC stay
+    with the chat and the owner. Before a long run on the graphics card, check `ollama ps` and
+    `nvidia-smi`. *Why:* instructions v18 replaced the old "ask first" rule (2027-01-01); the card is
+    shared by every project.
 14. **Run the tests after each change and the full suite before each push.** *Why:* the
     project's quality bar.
 15. **Any TODO found goes on Enhancements-and-Bugs.md.** *Why:* it's the one task list.

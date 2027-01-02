@@ -150,6 +150,39 @@ that sent visitors' addresses to Google. It was cheaper to fix than to record.
 - `pip-audit` on the lock file: one advisory with no fix released, in a function the project
   never calls (E4).
 
+### Step 28: Instructions v18 and docs standard 15 (2027-01-01)
+
+**What.** The owner moved the Claude project to the shared instructions version 18, which come with
+docs standard 15 and Technical-Design template 5. Before the swap, the project listed its own rules
+the new text doesn't cover (they stay in the Learning Guide's "Rules for working on this project"),
+its feedback, and its gaps against the standard. Then, on the owner's go-ahead:
+- Site-Milestones: Docs standard 15 (partial, see E26), Instructions 18.
+- Learning Guide: rule 13 now follows v18 (use helpers when they help, say what each does, check the
+  graphics card before a long run) instead of "ask first"; rule 10 says the portfolio may show the
+  owner's name and photo, never his personal email.
+- Training Guide: the monthly routine audits `requirements-dev.txt` as well as the lock file.
+- Technical-Design: template version 5 (the only change to its headings is that section 6 may point to
+  a project's own decision log; this project keeps the Development Guide's Decisions table).
+- E26 retargeted: the notebooks' first cell prints a label from `.env`, never the computer's name.
+  It stays open until the owner re-runs the notebooks, so standard 15 is recorded as partial.
+- Five "Desk:" items filed (E28–E32).
+
+**Why.** The Desk measures every project against the same instructions and standard; recording the
+versions lets it show this project is current. The first pip-audit of `requirements-dev.txt` was also
+the first time a new advisory showed up since 2026-12-22, which is exactly what the monthly routine is for.
+
+**How it was checked.**
+- `python -m pytest`: 56 passed and 1 skipped in Claude's workspace (57 collected; the skip is the
+  local-only EM-DAT table).
+- `pip-audit` on `requirements-lock.txt` and `requirements-dev.txt`: two advisories with no fixed
+  version, both in functions the project never calls (the image library, known since 2026-12-22;
+  a text-cleaning library the notebook exporter installs, new). The exporter's installed source was
+  searched to confirm it never calls the affected function. Recorded under S21 and E4.
+- Ruff 0.17.8 formats Python blocks inside `.md` files: tested on a scratch file, then
+  `python -m ruff format --check .` over the project. None of its documents has a Python block, so
+  nothing changed, and no `exclude` was added.
+- Every edited document re-read; the files on the owner's PC compared byte for byte with the edited copies.
+
 ## Change log
 
 How each change is checked: run `python -m pytest`, then build the page and open it. Rows
@@ -158,6 +191,8 @@ checked.
 
 | Date | What changed | How it was checked |
 |---|---|---|
+| 2027-01-01 | Instructions v18 and docs standard 15 adopted (Step 28): versions recorded (standard partial, E26), Learning Guide rules 10 and 13, Training Guide monthly audit of `requirements-dev.txt`, Technical-Design template 5, E26 retargeted, E28–E32 Desk items. Monthly routine, first part: `pip-audit` on both files found one new advisory with no fix, in a function nothing calls (S21, E4). The notebook re-run waits for E26. | 56 passed, 1 skipped (workspace); pip-audit; Ruff Markdown check; documents re-read |
+| 2026-12-28 | Baseline committed (`a299b8e`; the hooks stopped the first try on 4 old findings in `train_model.py`, fixed). Full-history secret scan with gitleaks recorded in Security.md; `~$*` Office lock files git-ignored after the scan found one from 2026-09-20. | `gitleaks git --redact` on the owner's PC: 47 commits, no leaks found; hooks passed on commit and the tests on push |
 | 2026-12-28 | Coding baseline adopted (instructions v17, Docs standard 14), in two commits: `c12707b`, the Ruff rules in `pyproject.toml` and a one-time Ruff fix and format of 24 files with no behaviour change; then the pre-commit hooks (`.pre-commit-config.yaml`, calling `venv/` not `.venv/`), the three `baseline/` scripts, pinned tools in `requirements-dev.txt`, and the seed, tree count and test share saved in `metadata.json` (with a test). 17 Ruff findings left in old code (E27). The deck now says "More than 50 automated tests" so adding a test no longer forces a re-export. Docs: Technical-Design template 4, the Data sources table moved into Tech stack with the standard's columns, README links the Development Guide, Training Guide monthly routine, Fallback Guide hook setup, Security before-push check. | Full suite 56 passed, 1 skipped (Claude's workspace); `ruff check` on new and changed code clean; `ruff format --check` clean; all nine notebooks pass `check_notebooks_ran.py`; the owner's first hook run is logged when it happens |
 | 2026-12-27 | `docs/claude-project-files/_index.md` added for the Desk's request to keep local copies of the Claude project's .md files; the Claude project has none today, so the index records that. | Projects tool `project_info`: 0 documents, 0 uploads |
 | 2026-12-27 | Code review fixes, E18–E24 (CR-2026-12-25-1 to -7): the page build refuses any folder but its own; duplicate lines removed from `export_deck.py`; broken config files give a ConfigError; the outside-data check names missing rows; the clipping test proves its name; the outside-resource test catches `//`, CSS `url()`/`@import` and look-alike hosts on every page; the Somalia caption corrected to four and every hand-typed page number filled from the new `site_build/page_facts.py`, with the deck, README and documentation counts pinned by tests. Deck slide "how" updated to 56 tests (deck source, Claude Slides artifact, exports re-made). | Full suite 55 passed, 1 skipped (Claude's workspace; the skip is the local-only EM-DAT table); a new test for each fix; build checked: page shows "four inputs" and 56 tests, and a `meat-prices` SITE_DIR is refused; PDF re-checked for 56 tests |

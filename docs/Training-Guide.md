@@ -108,7 +108,7 @@ Each item done is logged in the change log of
 
 | How often | Job | How |
 |---|---|---|
-| Monthly | Coding-baseline routine | `python -m pip_audit -r requirements-lock.txt`, then `python baseline\rerun_notebooks.py` (re-runs every notebook into a temporary folder; the committed notebooks don't change). Each problem becomes a task; log the run in the Development Guide's change log. |
+| Monthly | Coding-baseline routine | `python -m pip_audit -r requirements-lock.txt`, `python -m pip_audit -r requirements-dev.txt` (the tools are checked too, standard 15), then `python baseline\rerun_notebooks.py` (re-runs every notebook into a temporary folder; the committed notebooks don't change). Each problem becomes a task; log the run in the Development Guide's change log. |
 | Monthly | Dependency updates | Fix or record each finding (E4). `pip list --outdated` shows what can be raised. Raise versions on purpose, run the tests, and refresh `requirements-lock.txt` with `pip freeze`. |
 | Monthly | Backups | Check that the owner's local backup holds the project folder, including the local-only EM-DAT file and `notes/`. |
 | Quarterly | Restore test | Fresh clone into a temporary folder, new venv, `pip install -r requirements-lock.txt`, `python -m pytest`. Log it in DISASTER_RECOVERY.md "Restore tests". |
